@@ -30,6 +30,16 @@ once, merge one before rebasing the next.
   comment on an issue or on a pull request's conversation tab; to ask about a line, name the file and line in that
   comment. A new test, `tests/security/test_claude_workflow_triggers.py`, fails if either trigger comes back or if
   any way the workflow can start stops checking who wrote the comment or issue.
+- **The test that guards who may start the `@claude` workflow no longer has two blind spots**
+  ([#119](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/issues/119); the same fix as
+  [HCW-HybridCloudWorks#1950](https://github.com/saulpatinojr/HCW-HybridCloudWorks/issues/1950)).
+  `tests/security/test_claude_workflow_triggers.py` used to cut the job's `if:` condition into its ways in only where
+  a line ended in `||`, so a condition added after `||` in the middle of a line was never checked for the author rule,
+  and it read only the `claude` job, so a second job with a weaker condition passed. It now cuts at every `||` outside
+  brackets and quotes, requires each piece to name its event and carry the author check, and fails when the workflow
+  has any job but `claude`. New test cases feed it edited copies of the workflow text (a bare `contains(...)` after a
+  mid-line `||`, a second job) and show both are caught. `.github/workflows/claude.yml` is unchanged; no hole was found
+  in it.
 
 ## [0.3.2] - 2026-11-23
 
