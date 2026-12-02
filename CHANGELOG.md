@@ -11,6 +11,25 @@ once, merge one before rebasing the next.
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-02
+
+This release exists so that the lab image is built again and picks up Debian's fixed `libzstd1` (the Zstandard
+compression library, a system package that comes with the base image). The published `img-cc-lab-addon:v0.3.2`
+carries one high-severity vulnerability with a fix available, `CVE-2026-124851`, in the package `libzstd1` at
+`1.5.7+dfsg-1`; the fixed version is `1.5.7+dfsg-1+deb13u1`. The website's weekly image scan found it on 2026-12-01
+([run 46595476556](https://github.com/saulpatinojr/HCW-HybridCloudWorks/actions/runs/46595476556), tracked in
+[HCW-HybridCloudWorks#2009](https://github.com/saulpatinojr/HCW-HybridCloudWorks/issues/2009)). The image's final stage
+runs Debian's upgrade (`apt-get upgrade`) every time it is built, so a fresh build carries the fix; only a `v*` tag
+publishes a build, so the fix reaches the lab host through a new version. The engine is unchanged
+(`cloud-crawler-core` 0.1.1), and nothing in the lab application changed since `v0.3.2` but the version string
+(`pyproject.toml`, `__version__` and the `cloud-crawler-lab` entry of `uv.lock` say `0.3.3`): `src/`, the pane
+(`web/`) and the samples are identical. Publishing the image is the tag `v0.3.3`, which is the owner's call and is not
+part of this change. The entries below landed on `main` after 0.3.2 and before this release; they change
+documentation, tests and CI. Not listed separately: the base image moved twice to the website's current digest of
+`python:3.15.2-slim-trixie` (from `sha256:65a65fc7b30b…` to `sha256:63bb298d2b7b…`, then on 2026-12-01 to
+`sha256:08a4c22c92b7…`, [#121](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/pull/121)), and Dependabot's
+dependency updates, none of which reaches the image (they are development and test tools).
+
 ### Changed
 
 - **`docs/whats-new-upstream.md` notes that App releases gain a provenance file**

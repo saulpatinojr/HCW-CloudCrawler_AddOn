@@ -54,7 +54,10 @@ token or refresh token is ever held here (website proposal section 11).
 
 ## Status
 
-Version 0.3.2 is 0.3.1 rebuilt so the image carries Debian's fixed `glibc` (CVE-2026-19499 and CVE-2026-5435, which
+Version 0.3.3 is 0.3.2 rebuilt so the image carries Debian's fixed `libzstd1` (CVE-2026-124851, which the website's
+weekly image scan found in `v0.3.2`,
+[HCW-HybridCloudWorks#2009](https://github.com/saulpatinojr/HCW-HybridCloudWorks/issues/2009)); the application is
+unchanged. Version 0.3.2 is 0.3.1 rebuilt so the image carries Debian's fixed `glibc` (CVE-2026-19499 and CVE-2026-5435, which
 the website's image scan found in `v0.3.1`,
 [run 45092780931](https://github.com/saulpatinojr/HCW-HybridCloudWorks/actions/runs/45092780931)); the application is
 unchanged. Version 0.3.1 is 0.3.0 rebuilt so the image carries Debian's fixed `zlib` (CVE-2026-76844 and CVE-2026-85091,
@@ -65,10 +68,10 @@ lab application skeleton with the engine adopted. The 0.1.0, 0.2.0 and 0.3.0 ima
 2026-11-05), the website's lab-host row pins 0.3.0 by digest, and the host runs it once the owner re-runs the lab-host
 playbook (it ran 0.2.0 from 2026-10-26, [issue 17](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/issues/17)).
 The `v0.3.1` image was published on 2026-11-09 and the website's lab-host row pins it by digest.
-Tagging `v0.3.2` starts the build and the vulnerability scan; the image is published only if the scan is clean and
-publishing is enabled (the `DOCKERHUB_ENABLED` and `DOCKERHUB_CONNECTION` repository variables). The glibc fix counts
-as done only once the clean image's digest is pinned in the website's lab-host row.
-What exists in 0.3.0, 0.3.1 and 0.3.2:
+Tagging `v0.3.3` starts the build and the vulnerability scan; the image is published only if the scan is clean and
+publishing is enabled (the `DOCKERHUB_ENABLED` and `DOCKERHUB_CONNECTION` repository variables). The `libzstd1` fix
+counts as done only once the clean image's digest is pinned in the website's lab-host row.
+What exists in 0.3.0, 0.3.1, 0.3.2 and 0.3.3:
 
 - the lab application: configuration, the edition boundary and its startup refusal, content-free logging, security
   headers, exact-origin CORS, the upload and rate limits, and a flat `/api/health`;

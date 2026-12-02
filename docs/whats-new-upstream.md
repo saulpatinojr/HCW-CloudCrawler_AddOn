@@ -31,6 +31,15 @@ host); nothing under `packages/` had changed since commit `4ba5add`.
 
 ## What changed
 
+### 2026-12-02: release 0.3.3 of this edition is prepared (nothing new upstream)
+
+- Nothing changed upstream: the App's newest tag is still `v0.1.1` (read on 2026-12-02), and the pin here stays
+  `cloud-crawler-core` 0.1.1. This repository's release pull request moves its own version to `0.3.3`
+  (`pyproject.toml`, `__version__`, `uv.lock`) and folds the changelog. The release exists only to rebuild the lab
+  image, so that its Debian upgrade step picks up the fixed `libzstd1` (`1.5.7+dfsg-1+deb13u1`) for CVE-2026-124851,
+  which the website's weekly image scan found in `v0.3.2`
+  ([HCW-HybridCloudWorks#2009](https://github.com/saulpatinojr/HCW-HybridCloudWorks/issues/2009)).
+
 ### 2026-11-24: App releases gain a provenance file (no change needed here)
 
 - From the first App release after `v0.1.1`, the release page carries a fourth file,
