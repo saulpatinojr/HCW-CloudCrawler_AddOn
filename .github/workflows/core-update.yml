@@ -102,7 +102,7 @@ jobs:
           fi
       # persist-credentials: false: no token is left in the git config for the project code below. github.sha: the
       # commit on main that this run was started for, the same one the pull-request job checks out.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false, ref: "${{ github.sha }}" }
       - id: refs
         name: Compare the pinned CORE_REF with the latest upstream release
@@ -127,7 +127,7 @@ jobs:
           if [ "$latest" = "$current" ]; then echo "changed=false" >> "$GITHUB_OUTPUT"; echo "already at $current"; else echo "changed=true" >> "$GITHUB_OUTPUT"; echo "$current -> $latest"; fi
       # From here on the job runs project and upstream code; no step below is given a token.
       - if: steps.refs.outputs.changed == 'true' && !inputs.probe
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version-file: .python-version }
       - if: steps.refs.outputs.changed == 'true' && !inputs.probe
         run: python -m pip install "uv==0.13.8"
@@ -193,7 +193,7 @@ jobs:
       # persist-credentials: false — create-pull-request sets its own Authorization header for the push; with the
       # checkout's persisted header beside it, git sends two and GitHub answers 400.
       # github.sha: the commit on main this run was started for, so the pin script below is main's.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false, ref: "${{ github.sha }}" }
       # The tags again, from this checkout and the upstream releases API, not from the bump job (which ran upstream
       # code): the same reading and the same guard as the refs step.
@@ -216,7 +216,7 @@ jobs:
           name: core-bump
           path: ${{ runner.temp }}/bump
       - if: ${{ !inputs.probe }}
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version-file: .python-version }
       # The same uv as the bump job, verified by its sha256 (the manylinux x86_64 wheel of uv 0.13.8 on PyPI). When
       # the uv version moves, this hash moves with it (tests/security/test_core_update_app_token.py checks the version).

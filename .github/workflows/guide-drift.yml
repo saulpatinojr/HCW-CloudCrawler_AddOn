@@ -17,7 +17,7 @@ permissions: {}
 
 jobs:
   guide:
-    uses: saulpatinojr/HCW-HybridCloudWorks/.github/workflows/addon-guide-check.yml@813fa7ba97e2ecf388cef5e8a451a5f6fb2ea5c2 # main
+    uses: saulpatinojr/HCW-HybridCloudWorks/.github/workflows/addon-guide-check.yml@f6ab95698ddc11e3122199aab697c4ad83b0e67d # main
     permissions:
       contents: read
     with:

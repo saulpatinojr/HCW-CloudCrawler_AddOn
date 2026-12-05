@@ -11,6 +11,24 @@ once, merge one before rebasing the next.
 
 ## [Unreleased]
 
+### Changed
+
+- Dependencies brought up to date (owner request of 2026-12-05). Nothing in the lab application's own code, the pane or
+  the engine changed; the engine stays `cloud-crawler-core` 0.1.1 (the `# CORE_REF` line), and the Cloud Assessor, Cloud
+  Crawler and Network Assessment add-ons now lock the same version of every package they share.
+  - Python: `pyproject.toml` moves fastapi 0.165.0 to 0.165.1 and uvicorn 0.54.0 to 0.55.0, and `uv lock --upgrade` (uv
+    0.13.8, the version `ci.yml` pins) moved every locked package to its newest release the pins allow: coverage 7.17.5
+    to 7.18.0, cyclonedx-python-lib 11.13.0 to 11.14.0, fastapi 0.165.0 to 0.165.1, filelock 4.3.1 to 4.3.3, idna 3.20
+    to 3.21, opentelemetry-api 1.45.2 to 1.46.1, platformdirs 4.14.8 to 4.14.9 and uvicorn 0.54.0 to 0.55.0. Of these,
+    fastapi, idna, opentelemetry-api and uvicorn are in the set the image installs; the rest are test and audit tools.
+    `pip-audit` finds no known vulnerability in the new runtime set.
+  - GitHub Actions, still pinned by full commit: `anthropics/claude-code-action` v1.0.290 to v1.0.295 (`55f40d5a`) in
+    `claude.yml`; and the website's reusable `addon-guide-check.yml` in `guide-drift.yml` from `813fa7ba` to `f6ab9569`
+    (the website's `main` today, the pin MigrateOrchestrator already uses), because that file changed on the website
+    since the old pin: it now also fetches the two helper scripts the drift check was split into. Every other pin was
+    already the newest release; their comments now name the exact version (`# v7.0.1` instead of `# v7`), so a reader no
+    longer has to look a commit up to know what it is.
+
 ## [0.3.3] - 2026-12-02
 
 This release exists so that the lab image is built again and picks up Debian's fixed `libzstd1` (the Zstandard
