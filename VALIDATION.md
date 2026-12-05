@@ -555,6 +555,28 @@ the tests could not run here. CI on the pull request is the evidence for them.
 | Docker build, Trivy scan, the publish dry run on the merged commit | **no**, after the merge | no Docker daemon here; CI's `image` job builds the image on the pull request, and the manual run of `publish-images.yml` on the merge commit builds, checks the boundary and scans (its header says a manual run never pushes); its Trivy step is the first check that `libzstd1` is fixed |
 | Push, provenance, SBOM, attestation, digest | **no**, CI on a `v*` tag only | the `v0.3.3` tag is the owner's call |
 
+## Run 2026-12-05 (dependencies brought up to date)
+
+The owner asked for every dependency to be brought up to date. This run moves the Python packages (`pyproject.toml`
+pins and `uv.lock`) and the GitHub Actions pins; it does not touch the engine pin, the base image or the Dockerfile.
+Toolchain: Linux cloud session, no Docker daemon. uv 0.13.8 (the version `ci.yml` pins, installed with pip into a
+scratch environment) with uv-managed CPython 3.15.2 (`uv python install 3.15`), so, unlike the previous run, the lock
+and the tests ran here.
+
+| Check | Executed here | Result |
+| --- | --- | --- |
+| `uv lock --upgrade`, then `uv lock --check` | yes | the lock re-resolved (52 packages); the check passes |
+| `uv sync --all-packages` | yes | installed from the new lock |
+| `uv run ruff check .`, `uv run ruff format --check .` | yes | `All checks passed!`; 84 files already formatted |
+| `uv run pytest -q --cov=src --cov-fail-under=85` | yes | 1851 passed, 1 warning; coverage 97.59% (gate 85%) |
+| `pip-audit --strict` on the runtime set, exported as `security.yml` does | yes | `No known vulnerabilities found` |
+| actionlint 1.7.12 and zizmor 1.31.1 (`--offline`, the repository's config), the versions and digests `ci.yml` pins | yes | actionlint: no findings; zizmor: `No findings to report` |
+| Each new action pin is the tag it names | yes | `git ls-remote` on each action's repository: `setup-node` `v7.2.0` is `8fccf151…`, `claude-code-action` `v1.0.295` peels to `55f40d5a…`, `codeql-action` `v4.39.5` peels to `915412ff…` |
+| hadolint, an image build, Trivy | **no** | no Docker daemon here and no Dockerfile changed; CI's `lint` and `image` jobs run them on the pull request |
+
+The one test warning is new and harmless: opentelemetry-api 1.46 marks `opentelemetry._logs` as deprecated, and
+fastapi 0.165.1 (the newest release) still imports it. It goes away when fastapi moves to the new name.
+
 ## Limitations recorded
 
 - The upload route exists (run 2026-10-26, issue 16). There is no MCP server and no trusted-caller session API yet; they
