@@ -11,8 +11,29 @@ once, merge one before rebasing the next.
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-16
+
+This release exists so that the lab image is published again on the `python:3.15.3-slim-trixie` base image, and the
+lab host can move off `v0.3.3`. The published `img-cc-lab-addon:v0.3.3` was built on `python:3.15.2-slim-trixie`, and
+the website's weekly Docker Scout check (Docker's image scanner) flags two high-severity vulnerabilities with a fix
+available in it, `CVE-2026-136270` and `CVE-2026-84243`, both in `glibc` (the C library every program in the image
+uses); Debian fixed them in `2.41-12+deb13u6`
+([run 49742442018](https://github.com/saulpatinojr/HCW-HybridCloudWorks/actions/runs/49742442018)). The application,
+the pane (`web/`) and the samples are unchanged since `v0.3.3`; the version moves in `pyproject.toml`, `__version__`
+and the `cloud-crawler-lab` entry of `uv.lock`. Publishing the image is the tag `v0.3.4`, which is the owner's call
+and is not part of this change.
+
 ### Changed
 
+- The image is built on `python:3.15.3-slim-trixie@sha256:b70a7fb3e60c…` (pull request 132, which followed the
+  website's current pin in `infrastructure/docker/versions.env` and both `FROM` lines of the Dockerfile), in place of
+  `python:3.15.2-slim-trixie`. This is the reason for the release: a new build on this base, with the image's own
+  Debian upgrade step, carries the fixed `glibc`. The application still requires Python 3.15.2 or later
+  (`requires-python`), which 3.15.3 meets.
+- Dependabot's updates since the entry below (pull requests 124 to 131): fastapi 0.165.1 to 0.167.0 and uvicorn 0.55.0
+  to 0.56.0 in `pyproject.toml` (both in the set the image installs), and in `uv.lock` idna 3.21 to 3.22, filelock
+  4.3.3 to 4.5.0, platformdirs 4.14.9 to 4.14.10 and pip 26.3 to 26.3.1; ruff 0.17.6 to 0.17.7 for development; and
+  the action pins `anthropics/claude-code-action` v1.0.296 and `github/codeql-action` v4.39.6.
 - Dependencies brought up to date (owner request of 2026-12-05). Nothing in the lab application's own code, the pane or
   the engine changed; the engine stays `cloud-crawler-core` 0.1.1 (the `# CORE_REF` line), and the Cloud Assessor, Cloud
   Crawler and Network Assessment add-ons now lock the same version of every package they share.
