@@ -31,6 +31,15 @@ host); nothing under `packages/` had changed since commit `4ba5add`.
 
 ## What changed
 
+### 2026-12-16: release 0.3.4 of this edition is prepared (nothing new upstream)
+
+- Nothing changed upstream: the App's newest release is still `v0.1.1` (read on 2026-12-16), and the pin here stays
+  `cloud-crawler-core` 0.1.1. This repository's release pull request moves its own version to `0.3.4`
+  (`pyproject.toml`, `__version__`, `uv.lock`) and folds the changelog. The release exists only to publish the lab
+  image again on the `python:3.15.3-slim-trixie` base, because the website's weekly Docker Scout check flags two
+  fixable high-severity `glibc` vulnerabilities in `v0.3.3`
+  ([run 49742442018](https://github.com/saulpatinojr/HCW-HybridCloudWorks/actions/runs/49742442018)).
+
 ### 2026-12-02: release 0.3.3 of this edition is prepared (nothing new upstream)
 
 - Nothing changed upstream: the App's newest tag is still `v0.1.1` (read on 2026-12-02), and the pin here stays

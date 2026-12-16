@@ -577,6 +577,30 @@ and the tests ran here.
 The one test warning is new and harmless: opentelemetry-api 1.46 marks `opentelemetry._logs` as deprecated, and
 fastapi 0.165.1 (the newest release) still imports it. It goes away when fastapi moves to the new name.
 
+## Run 2026-12-16 (release 0.3.4 prepared: the image republished on `python:3.15.3-slim-trixie`)
+
+This run prepares the version bump only and publishes nothing. The release exists so that the lab image is published
+again on the `python:3.15.3-slim-trixie` base image that `main` already uses (pull request 132). The published
+`img-cc-lab-addon:v0.3.3`, which the website's lab host pins, was built on `python:3.15.2-slim-trixie`, and the
+website's weekly Docker Scout check fails on it for two high-severity `glibc` vulnerabilities with a fix available,
+CVE-2026-136270 and CVE-2026-84243, fixed in Debian's `2.41-12+deb13u6`
+([run 49742442018](https://github.com/saulpatinojr/HCW-HybridCloudWorks/actions/runs/49742442018)). Toolchain: Linux
+cloud session, no Docker daemon; uv 0.13.8 (the version `ci.yml` pins, run with `uvx uv@0.13.8`) with uv-managed
+CPython 3.15.2.
+
+| Check | Executed here | Result |
+| --- | --- | --- |
+| The version in every place that says it: `pyproject.toml`, `uv.lock` (the `cloud-crawler-lab` entry), `__version__` | yes | all `0.3.4`; `uvx uv@0.13.8 lock` rewrote the lock's one line (`Updated cloud-crawler-lab v0.3.3 -> v0.3.4`) and `uv lock --check` passes |
+| `uv sync --all-packages` | yes | installed from the lock |
+| `uv run ruff check .`, `uv run ruff format --check .` | yes | `All checks passed!`; `84 files already formatted` |
+| `uv run python scripts/check_release_version.py`, then `--rehearse` | yes | `release version consistent: 0.3.4`, then `release version consistent: 0.3.4, tag v0.3.4`, both exit 0. The rehearsal ran on the working tree before the commit, while `HEAD` was still `origin/main`; on the branch its "commit is on main" check is expected to fail until the merge |
+| `uv run pytest -q --cov=src --cov-fail-under=85` | yes | 1851 passed; coverage 97.59 percent |
+| Nothing in the application changed since `v0.3.3` | yes | `git diff v0.3.3 origin/main` is empty for `src/`, `web/`, `samples/` and `docs/api/` |
+| The base image is the website's current pin | yes, static | `infrastructure/docker/versions.env` and both `FROM` lines of `infrastructure/docker/Dockerfile` say `python:3.15.3-slim-trixie@sha256:b70a7fb3e60c…` |
+| Debian's fix is in the new base | **no** | not read here. The NetworkEyes App's Docker Scout gate passed on 2026-12-16 on the same `python:3.15.3-slim-trixie` base, which points to the fixed `glibc`; the dry run's scan on the merge commit is the check for this image |
+| Docker build, Trivy scan, the publish dry run on the merged commit | **no**, after the merge | no Docker daemon here; CI's `image` job builds the image on the pull request, and the manual run of `publish-images.yml` on the merge commit builds, checks the boundary and scans (its header says a manual run never pushes) |
+| Push, provenance, SBOM, attestation, digest | **no**, CI on a `v*` tag only | the `v0.3.4` tag is the owner's call |
+
 ## Limitations recorded
 
 - The upload route exists (run 2026-10-26, issue 16). There is no MCP server and no trusted-caller session API yet; they
