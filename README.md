@@ -17,6 +17,15 @@ runs deterministic drift detectors against the decision records in the
 session, and answers with evidence, drift findings, draft ADRs and review
 proposals. Everything lives in memory and expires after two hours.
 
+![The Cloud Crawler pane after a run on the built-in sample: a note that the result is not an audit; six summary tiles (6 contradicted, 19 supported, 3 unknown, 24 not applicable, score 67.4, coverage 89%); a table of the four claims of the starter decision with the detector, severity and verdict counts of each; and a line saying the sample file was read into 13 resources.](docs/assets/cloud-crawler-sample-result.png)
+
+*What a run looks like.* The picture shows the built-in fictional sample ("Use the sample export" in the pane) checked
+against the starter decision, not a real estate: the sample's resources are named `hcw-sample-*` (`hcwsamplest*` for the two
+storage accounts, whose names take no hyphen) and its one subscription is the placeholder
+`00000000-0000-0000-0000-000000000001`. How to use the pane and read the four verdicts
+is in [`docs/demo/user-guide.md`](docs/demo/user-guide.md); the three report files a run gives back are described in
+[`docs/demo/output-bundle.md`](docs/demo/output-bundle.md).
+
 The engine is not written here. It is
 [`cloud-crawler-core`](https://github.com/saulpatinojr/HCW-CloudCrawler_App),
 seeded and versioned in the upstream App repository and adopted here
@@ -117,7 +126,7 @@ Prerequisites: Python 3.15.2 or a later 3.15 release (managed by `uv`), `uv` 0.1
 ```bash
 uv sync --all-packages
 uv run ruff check . && uv run ruff format --check .
-uv run pytest -q --cov=src
+uv run pytest -q --cov=src --cov-fail-under=85
 ```
 
 Run it locally. Uploads answer `503` until human verification is configured;

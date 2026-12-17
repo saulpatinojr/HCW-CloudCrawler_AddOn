@@ -601,9 +601,9 @@ CPython 3.15.2.
 | Docker build, Trivy scan, the publish dry run on the merged commit | **no**, after the merge | no Docker daemon here; CI's `image` job builds the image on the pull request, and the manual run of `publish-images.yml` on the merge commit builds, checks the boundary and scans (its header says a manual run never pushes) |
 | Push, provenance, SBOM, attestation, digest | **no**, CI on a `v*` tag only | the `v0.3.4` tag is the owner's call |
 
-## Run 2026-12-17 (documents only: the live version stated, and the documents the sibling add-ons have)
+## Run 2026-12-17 (documents: the live version stated, the documents the sibling add-ons have; then a picture, the "not an audit" line and three stale statements)
 
-Nothing in the application, the pane, the image or a workflow changed. `README.md` now says the current version is
+In the first change of the day, nothing in the application, the pane, the image or a workflow changed. `README.md` now says the current version is
 0.3.4 and that the website pins it; the `core-update.yml` line under "Limitations recorded" now says `v0.1.1`; and seven
 documents were added (`AGENTS.md`, `docs/README.md`, `docs/demo/`, `docs/deployment/`, `docs/security/`). Toolchain:
 Linux cloud session, no Docker daemon; uv with uv-managed CPython 3.15.3.
@@ -624,15 +624,44 @@ Linux cloud session, no Docker daemon; uv with uv-managed CPython 3.15.3.
 | Markdown lint | **no** | the linter runs through Qlty, which is not installed here |
 | hadolint, an image build, Trivy | **no** | no Docker daemon here, and no Dockerfile or workflow changed |
 
+### Later the same day: a picture in the README, the "not an audit" line, and three stale statements
+
+One line of application text changed: `NOT_AN_AUDIT_LINE` in `src/cloud_crawler_lab/analysis.py` no longer says "in
+this bundle", because the lab has no archive: `FILES` in `src/cloud_crawler_lab/routes/uploads.py` names three
+separate files (`report.md`, `report.json`, `NOT-AN-AUDIT.md`) and no route serves a zip. The line now reads "Not an
+audit. NOT-AN-AUDIT.md, one of the three report files, says what the verdicts do and do not mean." It still opens with
+"Not an audit" and is still in the pane, the upload answer, the full result, `report.md` and `report.json`. Nothing
+else in the application, the pane's files, the image or a workflow changed, and the version is still 0.3.4: the live
+tool keeps the old line until the owner cuts the next version tag. `README.md` shows the pane after a run on the
+built-in sample (`docs/assets/cloud-crawler-sample-result.png`). Toolchain as above, plus Chromium driven by
+Playwright for the picture.
+
+| Check | Executed here | Result |
+| --- | --- | --- |
+| `uv sync --all-packages` | yes | 52 packages resolved, nothing to install |
+| `uv run ruff check . && uv run ruff format --check .` | yes | `All checks passed!`, `85 files already formatted` |
+| `uv run python scripts/check_release_version.py` | yes | `release version consistent: 0.3.4` |
+| `uv run pytest -q --cov=src --cov-fail-under=85` | yes | 1851 passed; coverage 97.59 percent. No test was changed: none asserted the words "in this bundle" (`tests/unit/test_upload_api.py` checks that the line contains "Not an audit" and that `report.md` ends with "what the verdicts do and do not mean.", both still true) |
+| The new line in a real browser | yes, 1280 x 900, light | The lab was started on `127.0.0.1` with `CC_ALLOW_NO_TURNSTILE=1` (local only), the sample was run, and the banner read the new line; that view is the picture in `README.md` |
+| The picture shows only sample data | yes, read | It shows counts, the four claims of the starter decision and the file name `sample-resource-graph.json`; no resource name or id is inside the pictured part. On the whole page the only subscription id is `00000000-0000-0000-0000-000000000001`; the other identifiers are the ids the lab makes up for the run |
+| The website's row pins `v0.3.4` | yes, read again | `image_tag: "v0.3.4"` and `image_digest: "sha256:cd691659…"` in the `cloud-crawler` entry of the website's `lab-host/ansible/group_vars/all.yml` (the local checkout's copy is identical to its `origin/main`); the comment above the entry gives the dates of the earlier pins, which `docs/website-integration/integration-guide.md` now repeats |
+| The website's catalogue row | yes, read | `status: 'available'`, the summary says "or your Terraform" and `technology` carries `terraform`, as the guide says |
+| Which version the lab host answers with today | **no** | the live host was not called; the playbook runs are the owner's |
+| A browser suite | **no** | this repository has none (`tests/` holds unit, contract, security and acceptance tests) |
+| Docker build, the image scan, the publish dry run | **no** | no Docker daemon here; no Dockerfile or workflow changed |
+
+
 ## Limitations recorded
 
 - The upload route exists (run 2026-10-26, issue 16). There is no MCP server and no trusted-caller session API yet; they
   are later releases (website proposal, section 22).
 - Terraform reading needs engine 0.1.1, released by the App on 2026-11-04 and pinned here. This repository is
   adapted to it (issue 29): the response, the pane and the documents say the engine reads Terraform, and the tests hold
-  it to that, with the same limits, human check and content-free logs as an export (run of 2026-11-05). A published
-  image with Terraform reading is the tag `v0.3.0` (release prepared on 2026-11-05; the owner's call), then the lab
-  host's playbook run, and the website's row is restored then.
+  it to that, with the same limits, human check and content-free logs as an export (run of 2026-11-05). The first
+  published image with Terraform reading was the tag `v0.3.0`, published on 2026-11-05; the website's lab-host row
+  pinned it from that day and its catalogue row says "or your Terraform" and `terraform` again. Every image since
+  reads Terraform too, including `v0.3.4`, the one the row pins today (read on 2026-12-17 in the website's
+  `lab-host/ansible/group_vars/all.yml`). The lab host's playbook runs are the owner's and are not recorded here.
 - The `eyJ` guard (`MAX_TOKEN_STARTS`) is gone: engine 0.1.1's secret-shape pattern is linear (App ticket 53), and
   `tests/security/test_upload_abuse.py` now proves a 2.6 MB upload of `eyJ` runs is accepted in under three seconds
   with no thread stalled.
