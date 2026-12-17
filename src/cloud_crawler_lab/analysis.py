@@ -48,7 +48,10 @@ LISTED_RESOURCES_PER_PROPOSAL = 100
 # `observed` and `expected` echo what the export held. Past this many characters they are replaced by a marker.
 MAX_SHOWN_VALUE = 1_024
 MAX_ITEM_BYTES = 8 * 1024 * 1024
-NOT_AN_AUDIT_LINE = "Not an audit. See NOT-AN-AUDIT.md in this bundle for what the verdicts do and do not mean."
+# The lab has no archive: a result carries three report files, each fetched by name (`FILES` in routes/uploads.py).
+NOT_AN_AUDIT_LINE = (
+    "Not an audit. NOT-AN-AUDIT.md, one of the three report files, says what the verdicts do and do not mean."
+)
 
 # Field names of every request model, used to keep free-form keys (tag names, parameter names) out of error paths.
 FIELD_NAMES: set[str] = set()

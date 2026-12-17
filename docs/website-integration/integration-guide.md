@@ -4,22 +4,32 @@ How `hybridcloudworks.com` shows the Cloud Crawler lab edition, per the HCW AddO
 repository `docs/standards/addon-integration-standard.md`, ADR 0035). The site frames this AddOn in a sandboxed pane on
 one page; nothing from this repository is installed into the site bundle.
 
-**Where it stands, read on 2026-11-05.** The website's catalogue row for this AddOn is `status: 'available'`
-(website pull request [1413](https://github.com/saulpatinojr/HCW-HybridCloudWorks/pull/1413), for website issue 1357): `/tools/cloud-crawler` frames the
-tool and the Tools menu lists it, from the day the owner deploys the website (it is deployed by hand). The image the
-website's lab-host row pins is `v0.3.0` (index digest `sha256:7660672a10b2196630f2a97edc804f8013ab1c70e0d7b8091f9430ae3ef01f4c`,
-published by the tag run [42070419839](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/actions/runs/42070419839)
-on 2026-11-05), which carries engine `cloud-crawler-core` 0.1.1, the first that reads a Terraform state or plan as well as an
-Azure Resource Graph export ([issue 29](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/issues/29)). So the website's
-row promises Terraform again: its summary says "or your Terraform" and its technology list carries `terraform`, restored in the
-same website pull request that moved the digest, with the copy below changed in step so the weekly check stays green. Before
-that, from 2026-10-26, the row pinned `v0.2.0` (digest `sha256:5a43c90bda9bed1d3472847f492b7c05405e6a6ce2d4aa7f4d9b519bb72daf28`,
-issue 17, the first with the upload route, engine 0.1.0, which recorded Terraform but did not read it), and the row left
-Terraform out on purpose. The lab host runs the row's image on `127.0.0.1:18084`; it has run `v0.2.0` since the owner's
-playbook run of 2026-10-26 (the website's status route then answered `configured: true, reachable: true`, version `0.2.0`,
-edition `lab`), and runs `v0.3.0` once the owner re-runs the playbook after the website pull request merges. Not verified by
-any session when this was written: the pane inside the website's frame in a real browser, and one real upload with the human
-check (the owner's first checks after the website deploys). The website's page for this pair
+**Where it stands, read on 2026-12-17.** The website's catalogue row for this AddOn is `status: 'available'`
+(website pull request [1413](https://github.com/saulpatinojr/HCW-HybridCloudWorks/pull/1413), for website issue 1357), so
+`/tools/cloud-crawler` frames the tool and the Tools menu lists it. The image the website's lab-host row pins is `v0.3.4`
+(index digest `sha256:cd691659a0bee42b115dcdcb8fafbffd536f97c4ecd41787829c47c3ae9a109d`, published by the tag run
+[49744801121](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/actions/runs/49744801121) on 2026-12-16). That was
+read on 2026-12-17 from the `cloud-crawler` entry of the website's `lab-host/ansible/group_vars/all.yml` on its `main`
+(`image_tag: "v0.3.4"`). `v0.3.4` carries engine `cloud-crawler-core` 0.1.1, as every image since `v0.3.0` does: the first
+engine that reads a Terraform state or plan as well as an Azure Resource Graph export
+([issue 29](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/issues/29)). So the website's row promises Terraform:
+its summary says "or your Terraform" and its technology list carries `terraform`.
+
+The pins before it, from the comment above the same entry in that file: `v0.2.0` from 2026-10-26 to 2026-11-05 (digest
+`sha256:5a43c90bda9bed1d3472847f492b7c05405e6a6ce2d4aa7f4d9b519bb72daf28`, issue 17, the first with the upload route,
+engine 0.1.0, which recorded Terraform but did not read it; the row left Terraform out on purpose then); `v0.3.0` from
+2026-11-05 to 2026-11-09 (digest `sha256:7660672a10b2196630f2a97edc804f8013ab1c70e0d7b8091f9430ae3ef01f4c`, tag run
+[42070419839](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/actions/runs/42070419839), the first that reads
+Terraform; the website restored "or your Terraform" and `terraform` in the pull request that moved the digest); `v0.3.1`
+until 2026-11-23; `v0.3.2` until 2026-12-05; and `v0.3.3` until 2026-12-16. Each of `v0.3.1` to `v0.3.4` is the same
+application published again on newer base-image packages.
+
+The lab host runs the row's image on `127.0.0.1:18084`. It ran `v0.2.0` after the owner's playbook run of 2026-10-26 (the
+website's status route then answered `configured: true, reachable: true`, version `0.2.0`, edition `lab`). It runs the
+image the row pins from the owner's next playbook run (the run that applies the website's settings to the host); those
+later runs are the owner's and are not recorded in this repository, so which version the host answers with today was not
+read here. Not verified by any session when this was written: the pane inside the website's frame in a real browser, and
+one real upload with the human check. The website's page for this pair
 (`docs/architecture/app-to-addon/cloud-crawler.md`) holds the rest of the record.
 
 ## Identity
@@ -34,7 +44,7 @@ check (the owner's first checks after the website deploys). The website's page f
 | Function App setting (status proxy) | `ADDON_CLOUD_CRAWLER_URL`. The registry (`functions/src/lib/addons/registry.js`) names it and `infra/functionapp.tf` declares it as a plain setting, applied by the owner's Terraform run; the status route reads this AddOn's `/api/health` through it. |
 | Lab-host vault key | `vault_addon_cloud_crawler_turnstile_secret` (ADR 0003 here) |
 | Lab-host loopback port | 18084 (the website's call, as ADR 0003 leaves it; the next after the Cloud Assessor's 18083; published on `127.0.0.1` only, behind the host's reverse proxy) |
-| Image | `docker.io/hybridcloudworks/img-cc-lab-addon`, published on `v*` tags by `publish-images.yml`. The website's `lab-host/ansible/group_vars/all.yml` `addons[]` pins `v0.3.0`, index digest `sha256:7660672a10b2196630f2a97edc804f8013ab1c70e0d7b8091f9430ae3ef01f4c` (engine 0.1.1, reads Terraform; issue 29). `v0.2.0` (digest `sha256:5a43c90bda9bed1d3472847f492b7c05405e6a6ce2d4aa7f4d9b519bb72daf28`, the first with the upload route, issue 17) was pinned before it, and `v0.1.0` (the engine adopted, no upload route) is published and was never pinned. |
+| Image | `docker.io/hybridcloudworks/img-cc-lab-addon`, published on `v*` tags by `publish-images.yml`. The website's `lab-host/ansible/group_vars/all.yml` `addons[]` pins `v0.3.4`, index digest `sha256:cd691659a0bee42b115dcdcb8fafbffd536f97c4ecd41787829c47c3ae9a109d` (read on 2026-12-17; engine 0.1.1, reads Terraform). `v0.3.3`, `v0.3.2`, `v0.3.1` and `v0.3.0` (digest `sha256:7660672a10b2196630f2a97edc804f8013ab1c70e0d7b8091f9430ae3ef01f4c`, the first that reads Terraform, issue 29) were pinned before it, in that order going back, and before them `v0.2.0` (digest `sha256:5a43c90bda9bed1d3472847f492b7c05405e6a6ce2d4aa7f4d9b519bb72daf28`, the first with the upload route, issue 17). `v0.1.0` (the engine adopted, no upload route) is published and was never pinned. |
 
 ## Catalogue row (`frontend/src/data/addons/catalogue.js`)
 

@@ -17,6 +17,15 @@ runs deterministic drift detectors against the decision records in the
 session, and answers with evidence, drift findings, draft ADRs and review
 proposals. Everything lives in memory and expires after two hours.
 
+![The Cloud Crawler pane after a run on the built-in sample: a note that the result is not an audit; six summary tiles (6 contradicted, 19 supported, 3 unknown, 24 not applicable, score 67.4, coverage 89%); a table of the four claims of the starter decision with the detector, severity and verdict counts of each; and a line saying the sample file was read into 13 resources.](docs/assets/cloud-crawler-sample-result.png)
+
+*What a run looks like.* The picture shows the built-in fictional sample ("Use the sample export" in the pane) checked
+against the starter decision, not a real estate: the sample's resources are named `hcw-sample-*` (`hcwsamplest*` for the two
+storage accounts, whose names take no hyphen) and its one subscription is the placeholder
+`00000000-0000-0000-0000-000000000001`. How to use the pane and read the four verdicts
+is in [`docs/demo/user-guide.md`](docs/demo/user-guide.md); the three report files a run gives back are described in
+[`docs/demo/output-bundle.md`](docs/demo/output-bundle.md).
+
 The engine is not written here. It is
 [`cloud-crawler-core`](https://github.com/saulpatinojr/HCW-CloudCrawler_App),
 seeded and versioned in the upstream App repository and adopted here
@@ -69,13 +78,20 @@ unchanged. Version 0.3.1 is 0.3.0 rebuilt so the image carries Debian's fixed `z
 unchanged. Version 0.3.0 reads Terraform ([issue 29](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/issues/29)); 0.2.0
 carries the upload route ([issue 16](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/issues/16)); 0.1.0 was the
 lab application skeleton with the engine adopted. The 0.1.0, 0.2.0 and 0.3.0 images are published (`v0.3.0` on
-2026-11-05), the website's lab-host row pins 0.3.0 by digest, and the host runs it once the owner re-runs the lab-host
-playbook (it ran 0.2.0 from 2026-10-26, [issue 17](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/issues/17)).
-The `v0.3.1` image was published on 2026-11-09 and the website's lab-host row pins it by digest.
-Today (2026-12-16) the website's lab-host row pins `v0.3.3`, the image the Docker Scout check flags.
-Tagging `v0.3.4` starts the build and the vulnerability scan; the image is published only if the scan is clean and
-publishing is enabled (the `DOCKERHUB_ENABLED` and `DOCKERHUB_CONNECTION` repository variables). The `glibc` fix
-counts as done only once the clean image's digest is pinned in the website's lab-host row.
+2026-11-05). The website's lab-host row (the entry in the website repository that says which image the lab host runs)
+pinned 0.3.0 by digest from 2026-11-05 to 2026-11-09; before that the host ran 0.2.0 from 2026-10-26
+([issue 17](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/issues/17)).
+The `v0.3.1` image was published on 2026-11-09 and the row pinned it until 2026-11-23, then `v0.3.2` until 2026-12-05,
+then `v0.3.3` until 2026-12-16.
+
+**The current version is 0.3.4.** The tag `v0.3.4` was pushed on 2026-12-16, its run built the image, scanned it and
+published it ([run 49744801121](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/actions/runs/49744801121)),
+and the website's lab-host row pins that image by digest (a fingerprint of the exact image) with `image_tag: "v0.3.4"`
+in the website's
+[`lab-host/ansible/group_vars/all.yml`](https://github.com/saulpatinojr/HCW-HybridCloudWorks/blob/main/lab-host/ansible/group_vars/all.yml).
+The lab host runs the image the row pins from the owner's next playbook run (the run that applies the website's
+settings to the host); that run is the owner's and is not recorded in this repository.
+
 What exists in 0.3.0 to 0.3.4:
 
 - the lab application: configuration, the edition boundary and its startup refusal, content-free logging, security
@@ -97,9 +113,9 @@ What exists in 0.3.0 to 0.3.4:
 Not yet: the MCP server surface and the trusted-caller session API for the site's chat path (later releases).
 Terraform *reading* (engine 0.1.1, [issue 29](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/issues/29)): the
 engine reads a state or plan through its provider-type table, so claims about mapped resources are answered, and
-anything the document cannot say stays `unknown`. The image is published as `v0.3.0`, the website's lab-host row pins
-it, and the website row's `terraform` tag and "or your Terraform" summary are back; the host runs the image after the
-owner's next playbook run. The roadmap is
+anything the document cannot say stays `unknown`. It was first published in the `v0.3.0` image and is in every image
+since, including `v0.3.4`, the one the website's lab-host row pins today; the website's catalogue row carries the
+`terraform` tag and the "or your Terraform" summary. The roadmap is
 section 22 of the website proposal
 *Azure Architecture MCP Appliance on Azure MCP Server 3.0*; nothing here is production.
 
@@ -110,7 +126,7 @@ Prerequisites: Python 3.15.2 or a later 3.15 release (managed by `uv`), `uv` 0.1
 ```bash
 uv sync --all-packages
 uv run ruff check . && uv run ruff format --check .
-uv run pytest -q --cov=src
+uv run pytest -q --cov=src --cov-fail-under=85
 ```
 
 Run it locally. Uploads answer `503` until human verification is configured;

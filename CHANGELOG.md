@@ -11,6 +11,55 @@ once, merge one before rebasing the next.
 
 ## [Unreleased]
 
+### Added
+
+- **The documents the three sibling add-ons already had.** `AGENTS.md` (where a coding agent starts),
+  `docs/README.md` (an index of every document), `docs/demo/user-guide.md` (for a visitor: what to upload, how to
+  read the four verdicts, how to take the report away and delete the result), `docs/demo/output-bundle.md` (the three
+  report files, `NOT-AN-AUDIT.md` among them), `docs/deployment/lab-host.md` (the website's row, the environment,
+  update and rollback), `docs/deployment/appliance.md` (a pointer upstream, and why this image refuses to start where
+  an Azure identity is on offer) and `docs/security/threat-model.md`. Each statement was checked against this
+  repository's code, not copied from a sibling. Two sibling files were left out on purpose: a root `SECURITY.md`,
+  because this repository already has `.github/SECURITY.md`, and `repository.manifest.json`, because nothing here
+  reads one (the release guard reads `pyproject.toml`, `__version__`, `uv.lock` and `CHANGELOG.md`). Nothing in the
+  application, the pane or the image changed.
+- **A picture of the tool in the README.** `README.md` now shows the pane after a run on the built-in fictional sample
+  (`docs/assets/cloud-crawler-sample-result.png`), with links to the user guide and to the page about the three report
+  files. The picture shows counts, claims and the sample file's name; nothing in it is real.
+
+### Fixed
+
+- **The "not an audit" line no longer speaks of a bundle.** The line at the top of every result read "Not an audit.
+  See NOT-AN-AUDIT.md in this bundle for what the verdicts do and do not mean." This tool has no bundle to download:
+  a result carries three separate report files (`report.md`, `report.json` and `NOT-AN-AUDIT.md`), each fetched by
+  name, and the pane shows the text of `NOT-AN-AUDIT.md` under **What "not an audit" means**. The line now reads "Not
+  an audit. NOT-AN-AUDIT.md, one of the three report files, says what the verdicts do and do not mean." It is one
+  constant (`NOT_AN_AUDIT_LINE` in `src/cloud_crawler_lab/analysis.py`), so the same words change in the four places
+  that carry it: the pane's banner, the `notice` of the upload answer and `notAnAudit.line` of the full result, the last
+  line of `report.md`, and `lab.notAnAudit` in `report.json`. The note is as strong as before and is still in every
+  result; no test needed changing, because none held the old phrase. The text of `NOT-AN-AUDIT.md` itself comes from
+  the engine and still begins "This bundle is produced by"; that is changed upstream, not here. **The live tool keeps
+  the old line until the next release:** the website shows the published image, and a new image is published only when
+  the owner cuts the next version tag. This entry does not change the version.
+- **`docs/website-integration/integration-guide.md` says which image the website pins today.** "Where it stands" was
+  dated 2026-11-05 and said the website's lab-host row pinned `v0.3.0`. Read again on 2026-12-17, the row pins
+  `v0.3.4`; the paragraph and the Image row of the Identity table now say so, with the earlier pins and their dates
+  kept as history. The paragraph no longer says the website is deployed by hand, and it says plainly that the lab
+  host's later playbook runs are not recorded in this repository.
+- **`VALIDATION.md`, "Limitations recorded".** The line about Terraform reading still described the `v0.3.0` image and
+  the website's restored row as things to come. `v0.3.0` was published on 2026-11-05 and pinned that day; the line is
+  now in the past tense.
+- **`README.md`, "Getting started".** The test line was `uv run pytest -q --cov=src`; it now carries
+  `--cov-fail-under=85`, as `CLAUDE.md` and CI's test job do.
+
+- **`README.md` says which version is live.** The "Status" section still read as if `v0.3.4` were about to be tagged
+  and as if the website pinned `v0.3.0`. It now says that the current version is 0.3.4, that the tag `v0.3.4` was
+  published on 2026-12-16, and that the website's lab-host row pins that image; the dated history of the earlier
+  versions stays, in the past tense.
+- **`VALIDATION.md`, "Limitations recorded".** The line about `core-update.yml` said the engine pin was `v0.1.0` and
+  that no newer release existed. The pin is `v0.1.1`, the App's latest release, and it was moved by hand (pull request
+  51), so the workflow's own bump path has still never opened a real pull request; the line now says so.
+
 ### Changed
 
 - **The owner's release lines in the runbook now check before they tag.** In `docs/operations/runbook.md` ("Releasing
