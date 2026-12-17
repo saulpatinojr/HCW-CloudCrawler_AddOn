@@ -50,7 +50,7 @@ def test_a_tag_runs_tag_mode_and_a_manual_run_rehearses_with_the_same_ancestry_c
     assert 'REF_TYPE: "${{ github.ref_type }}"' in step and 'REF_NAME: "${{ github.ref_name }}"' in step
     assert "set -euo pipefail" in step
     assert not re.search(rf"python {re.escape(SCRIPT)}\s*$", step, re.M), "no bare version-only call in the publish job"
-    assert "continue-on-error" not in step and "\nif:" not in step
+    assert "continue-on-error" not in step and not re.search(r"(?m)^\s*if:", step)
 
 
 def test_the_checkout_fetches_the_history_the_ancestry_check_needs_and_keeps_no_credentials():
