@@ -11,6 +11,16 @@ once, merge one before rebasing the next.
 
 ## [Unreleased]
 
+### Changed
+
+- **The owner's release lines in the runbook now check before they tag.** In `docs/operations/runbook.md` ("Releasing
+  a version"), the dry-run line waits until a new manual run on `main` has finished and prints it. The tag line no
+  longer has placeholders. It refuses with `STOP` unless the newest manual run of `publish-images.yml` on `main` is
+  green on exactly the commit `origin/main` points at, takes the version from the `[project]` line of `pyproject.toml`,
+  tags with the owner's no-reply address, and pushes only if the tag was created. The workflow test in
+  `tests/security/test_publish_images_release_guard.py` now catches an `if:` at any indent on the guard step; before,
+  its check could never match.
+
 ## [0.3.4] - 2026-12-16
 
 This release exists so that the lab image is published again on the `python:3.15.3-slim-trixie` base image, and the
