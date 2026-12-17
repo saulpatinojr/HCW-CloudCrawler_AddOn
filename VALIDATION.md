@@ -601,6 +601,29 @@ CPython 3.15.2.
 | Docker build, Trivy scan, the publish dry run on the merged commit | **no**, after the merge | no Docker daemon here; CI's `image` job builds the image on the pull request, and the manual run of `publish-images.yml` on the merge commit builds, checks the boundary and scans (its header says a manual run never pushes) |
 | Push, provenance, SBOM, attestation, digest | **no**, CI on a `v*` tag only | the `v0.3.4` tag is the owner's call |
 
+## Run 2026-12-17 (documents only: the live version stated, and the documents the sibling add-ons have)
+
+Nothing in the application, the pane, the image or a workflow changed. `README.md` now says the current version is
+0.3.4 and that the website pins it; the `core-update.yml` line under "Limitations recorded" now says `v0.1.1`; and seven
+documents were added (`AGENTS.md`, `docs/README.md`, `docs/demo/`, `docs/deployment/`, `docs/security/`). Toolchain:
+Linux cloud session, no Docker daemon; uv with uv-managed CPython 3.15.3.
+
+| Check | Executed here | Result |
+| --- | --- | --- |
+| `uv sync --all-packages` | yes | installed; the engine wheel `cloud-crawler-core` 0.1.1 came from the App's release |
+| `uv run ruff check . && uv run ruff format --check .` | yes | `All checks passed!`, `85 files already formatted` |
+| `uv run python scripts/check_release_version.py` | yes | `release version consistent: 0.3.4` |
+| `uv run pytest -q --cov=src --cov-fail-under=85` | yes | 1851 passed; coverage 97.59 percent. The run included the new files: `tests/security/test_no_secrets.py` reads every file Git tracks or would track |
+| Relative links in the new and changed Markdown files | yes, by a short script | 31 links, none broken |
+| `git diff --check` (stray spaces, conflict markers) | yes | clean |
+| The website's row pins `v0.3.4` | yes, read | `image_tag: "v0.3.4"` in the `cloud-crawler` entry of the website's `lab-host/ansible/group_vars/all.yml` on its `main` |
+| The tag `v0.3.4` exists | yes, read | `git ls-remote --tags origin` lists `refs/tags/v0.3.4` on commit `92c18de` |
+| Each statement in the new documents | yes, read | checked against `src/cloud_crawler_lab`, `web/`, the Dockerfile, the workflows, `docs/api.md`, the engine wheel installed here, and the website's `addons` role |
+| That the lab host runs `v0.3.4` now | **no** | the playbook run is the owner's, on the host; nothing here can read it |
+| The pane's steps in a real browser | **no** | no browser suite in this repository; the user guide was written from `web/index.html` and `web/app.js` |
+| Markdown lint | **no** | the linter runs through Qlty, which is not installed here |
+| hadolint, an image build, Trivy | **no** | no Docker daemon here, and no Dockerfile or workflow changed |
+
 ## Limitations recorded
 
 - The upload route exists (run 2026-10-26, issue 16). There is no MCP server and no trusted-caller session API yet; they
@@ -615,9 +638,13 @@ CPython 3.15.2.
   with no thread stalled.
 - `security/redaction.py` is a thin layer over the engine's module (the old copy had drifted; see
   `docs/whats-new-upstream.md`), plus the ten words only the lab logs.
-- `core-update.yml` now has a `CORE_REF v0.1.0` line to compare with the App's latest release. It has not run against a
-  newer release (none exists), so the bump path itself is still unexercised; the scheduled run only reports "already at
-  v0.1.0".
+- `core-update.yml` (the workflow that opens a pull request when the App publishes a newer engine) compares the
+  `# CORE_REF` line of `pyproject.toml` with the App's latest release. That line says `v0.1.1` today, and `v0.1.1` is
+  the App's latest release, so the scheduled run is built to report "already at v0.1.1" and stop. The move from `v0.1.0`
+  to `v0.1.1` was made by hand (pull request 51, from the branch `fix/python-315-base`, with
+  `scripts/bump_core_pin.py`; see the entry of 2026-11-04, 21:30 UTC in `docs/whats-new-upstream.md`), not by the
+  workflow, whose own branches are named `core-update/<tag>`. So the workflow's bump path has still never opened a real
+  pull request here. (Statement corrected on 2026-12-17; it used to say `v0.1.0`.)
 - When a newer release exists, `core-update.yml` opens the pull request with a GitHub App token (the HCW Main Admin App: its client ID is the repository variable
   `HCW_MAIN_ADMIN_CLIENT_ID`, its private key the repository secret `HCW_MAIN_ADMIN_PRIVATE_KEY`), not `GITHUB_TOKEN`, so the required checks run on the pull request itself. That path is
   covered by `tests/security/test_core_update_app_token.py` (static) and was linted with actionlint and zizmor; it has not

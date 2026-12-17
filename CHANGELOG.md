@@ -11,6 +11,29 @@ once, merge one before rebasing the next.
 
 ## [Unreleased]
 
+### Added
+
+- **The documents the three sibling add-ons already had.** `AGENTS.md` (where a coding agent starts),
+  `docs/README.md` (an index of every document), `docs/demo/user-guide.md` (for a visitor: what to upload, how to
+  read the four verdicts, how to take the report away and delete the result), `docs/demo/output-bundle.md` (the three
+  report files, `NOT-AN-AUDIT.md` among them), `docs/deployment/lab-host.md` (the website's row, the environment,
+  update and rollback), `docs/deployment/appliance.md` (a pointer upstream, and why this image refuses to start where
+  an Azure identity is on offer) and `docs/security/threat-model.md`. Each statement was checked against this
+  repository's code, not copied from a sibling. Two sibling files were left out on purpose: a root `SECURITY.md`,
+  because this repository already has `.github/SECURITY.md`, and `repository.manifest.json`, because nothing here
+  reads one (the release guard reads `pyproject.toml`, `__version__`, `uv.lock` and `CHANGELOG.md`). Nothing in the
+  application, the pane or the image changed.
+
+### Fixed
+
+- **`README.md` says which version is live.** The "Status" section still read as if `v0.3.4` were about to be tagged
+  and as if the website pinned `v0.3.0`. It now says that the current version is 0.3.4, that the tag `v0.3.4` was
+  published on 2026-12-16, and that the website's lab-host row pins that image; the dated history of the earlier
+  versions stays, in the past tense.
+- **`VALIDATION.md`, "Limitations recorded".** The line about `core-update.yml` said the engine pin was `v0.1.0` and
+  that no newer release existed. The pin is `v0.1.1`, the App's latest release, and it was moved by hand (pull request
+  51), so the workflow's own bump path has still never opened a real pull request; the line now says so.
+
 ### Changed
 
 - **The owner's release lines in the runbook now check before they tag.** In `docs/operations/runbook.md` ("Releasing
