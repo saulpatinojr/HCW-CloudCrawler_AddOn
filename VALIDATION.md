@@ -805,3 +805,25 @@ names CP1258 in both workflows. Toolchain: Linux cloud session, no Docker daemon
 | actionlint, zizmor (`--offline`) | yes | no findings |
 | yamllint on `.trivyignore.yaml` | yes | no findings (the workflow's 30 long-line and brace findings are the same before and after this change) |
 | Both passes on a real runner | **no**, CI only | the next manual run of `publish-images.yml` (a dry run that never pushes) shows them |
+
+## Run 2026-12-18 (Trivy pinned to 0.76.1; the weekly register-expiry reminder)
+
+Two follow-ups to the image scan register. The gate pass in `publish-images.yml` now sets `version: v0.76.1`, because
+the pinned `aquasecurity/trivy-action` (`ed142fd0`, v0.36.0) defaults to Trivy v0.70.0, older than 0.72.0 (the plugin
+path-traversal fix, GHSA-69fq-xp46-6x23); 0.76.1 is what the upstream App's `scripts/scan-image.sh` uses. New
+`.github/workflows/register-expiry.yml` opens one `image-scan-register` issue when a register entry is due within 14
+days. Toolchain: Linux cloud session, no Docker daemon; uv 0.13.17 with uv-managed CPython 3.15.3.
+
+| Check | Executed here | Result |
+| --- | --- | --- |
+| How the action installs the version | yes, read from the action's `action.yaml` at `ed142fd0`, `aquasecurity/setup-trivy` at `3fb12ec1` (v0.2.6) and the install script at `aquasecurity/trivy@75c4dc0f` | `version` (default `v0.70.0`) goes to setup-trivy, whose script downloads the archive from get.trivy.dev and checks its sha256 against `trivy_<version>_checksums.txt` from the GitHub release; with `skip-setup-trivy: true` the register pass installs nothing and its `entrypoint.sh` runs `trivy` from PATH, the binary the gate added |
+| The v0.76.1 release has the files the script fetches | yes | `trivy_0.76.1_checksums.txt` lists `trivy_0.76.1_Linux-64bit.tar.gz` (`c7cbe313...`) |
+| `uv sync --all-packages` | yes | installed |
+| `uv run ruff check . && uv run ruff format --check .` | yes | `All checks passed!`, `88 files already formatted` |
+| `uv run pytest -q --cov=src --cov-fail-under=85` | yes, with mikefarah yq v4.55.1 on PATH | 1960 passed; coverage 97.59 percent |
+| The version test bites | yes, one change at a time, then restored | red with the `version` removed, with `v0.70.0` and with `latest` |
+| The reminder's tests bite | yes, one change at a time, then restored | red when the open-issue check was skipped (a second issue would be opened), when `<=` became `<` (an entry due on the last day was missed), when the empty-register, missing-file, blank-line, `null`, id-shape (only `CVE-` or `GHSA-` ids) or date-format checks were removed, when the "close this issue" line was changed (each with the stand-in `yq` and again with the real mikefarah yq v4.55.1), and for each of 15 broken copies of the workflow text (an extra trigger, another schedule, wider permissions, an unpinned action, kept checkout credentials, an expression in the script, another window or label, no open-issue check, a stored token, another runner, a cancelling concurrency group) |
+| The yq expression on real yq | yes, mikefarah yq v4.55.1 (what GitHub's runners ship), downloaded to the session's scratch folder | `"\(.expired_at) \(.id)"` prints the 14 `date id` lines of the real register; an empty or absent list prints one line holding a space (the script drops blank lines) and a missing field prints `null` (refused). The obvious `.expired_at + " " + .id` fails on it ("unable to parse duration": an unquoted date is a timestamp); with that expression put back in the workflow, the real-yq test goes red. The whole script test file also passes with this binary in place of the stand-in (`REGISTER_EXPIRY_YQ`) |
+| The script end to end with mikefarah yq | yes, stand-in `gh` and `date` (limit 2027-01-18) | the four SQLite entries (2027-01-15) listed as due, label created, open issues counted, one issue created with the expected body |
+| actionlint, zizmor (`--offline`) | yes | no findings |
+| Either workflow on a real runner | **no**, CI only | the next manual run of `publish-images.yml` shows Trivy 0.76.1 in its log; `gh workflow run register-expiry.yml --ref main` shows the reminder (nothing is due before Monday 2027-01-04). The job runs on `ubuntu-26.04`, like every other workflow here (yq 4.55.1 and gh 2.107.0 are on that image, as reported by the coordinating session; not read here) |

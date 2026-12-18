@@ -82,9 +82,15 @@ jobs:
           fi
           docker logs "$cid" 2>&1 | tail -n 20 || true; docker rm -f "$cid" >/dev/null
           test "${ok:-0}" = 1
+      # The Trivy version is pinned here because the action's own default (v0.70.0 in trivy-action v0.36.0) is older than
+      # 0.72.0, the first release with the plugin path-traversal fix (GHSA-69fq-xp46-6x23). 0.76.1 is the version the
+      # upstream App scans with (saulpatinojr/HCW-CloudCrawler_App, scripts/scan-image.sh). The action installs it
+      # through aquasecurity/setup-trivy (pinned by SHA inside the action), whose install script checks the download's
+      # sha256 against the release's checksums file. The register pass below reuses this binary (skip-setup-trivy).
+      # tests/security/test_image_scan_register.py fails if the pin is removed or falls below 0.72.0.
       - name: Scan before publishing (HIGH/CRITICAL, fixed only)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with: { image-ref: "${{ env.IMAGE }}:scan", exit-code: "1", severity: "HIGH,CRITICAL", ignore-unfixed: true }
+        with: { image-ref: "${{ env.IMAGE }}:scan", exit-code: "1", severity: "HIGH,CRITICAL", ignore-unfixed: true, version: v0.76.1 }
       # The register pass: the same Trivy (skip-setup-trivy reuses the binary the gate installed) scans again with the
       # unfixed findings included and .trivyignore.yaml as its ignore file. cache "false" and the two TRIVY_SKIP_*
       # settings make it reuse the database the gate just downloaded instead of restoring or downloading it again.
