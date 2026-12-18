@@ -31,6 +31,20 @@ host); nothing under `packages/` had changed since commit `4ba5add`.
 
 ## What changed
 
+### 2026-12-18: the App gains an image release workflow and a hosted run (nothing changes here)
+
+- **A second workflow now runs on the App's release tags.** From the first release after `v0.1.1`, a version tag in
+  the App also starts `publish-images.yml`, which publishes the App's own appliance image once the owner switches
+  it on (App pull request [125](https://github.com/saulpatinojr/HCW-CloudCrawler_App/pull/125), following App
+  ADR [0008](https://github.com/saulpatinojr/HCW-CloudCrawler_App/blob/main/docs/adr/0008-hosted-run-on-container-apps-with-azure-mcp-over-http.md)).
+  It has no write access to the repository and never touches the GitHub Release.
+- **Nothing changes for this edition.** The engine wheel, its URL, its sha256, the release's files and the App's
+  `publish-core.yml` are untouched, and nothing under the App's `packages/` changed. `core-update.yml` needs no
+  change, and there is nothing to run here.
+- **The App can now be hosted** (App pull request [120](https://github.com/saulpatinojr/HCW-CloudCrawler_App/pull/120)):
+  it reaches Azure MCP Server 3.0.0 over HTTP with a managed identity. That is the App's own host code. This
+  edition still never calls Azure MCP and still cannot construct an Azure credential.
+
 ### 2026-12-16: release 0.3.4 of this edition is prepared (nothing new upstream)
 
 - Nothing changed upstream: the App's newest release is still `v0.1.1` (read on 2026-12-16), and the pin here stays
