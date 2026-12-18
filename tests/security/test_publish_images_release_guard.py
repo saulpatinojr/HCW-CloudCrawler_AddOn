@@ -70,3 +70,45 @@ def test_make_lint_runs_the_same_check():
     makefile = (ROOT / "Makefile").read_text(encoding="utf-8").replace("\r\n", "\n")
     lint = makefile.split("\nlint:\n", 1)[1].split("\n\n", 1)[0]
     assert f"\tuv run python {SCRIPT}" in lint
+
+
+# Three findings in the Debian 13 base image will never get a Debian fix, so the "fixed only" scan never shows them.
+# They stay out of reach only while the image has no sqlite3 program (CVE-2026-119586), no dpkg-source
+# (CVE-2026-91094) and no yi_US, CP1255 or CP1258 locale (CVE-2026-146838). Both image checks, the pull-request build
+# in ci.yml and the release build in publish-images.yml, must keep refusing an image that has any of them.
+UNREACHABLE_GUARDS = {
+    "CVE-2026-119586": '"command -v sqlite3"',
+    "CVE-2026-91094": '"command -v dpkg-source"',
+    "CVE-2026-146838": (
+        '\'l=$(locale -a) || exit 0; printf "%s\\n" "$l" | grep -qiE "yi_us|cp125[58]" && exit 0; '
+        'case "${LANG:-}${LC_ALL:-}${LC_CTYPE:-}" in *yi_US*|*[Cc][Pp]1255*) exit 0;; esac; exit 1\''
+    ),
+}
+IMAGE_RUNS = {
+    "ci.yml": ("image", "docker run --rm --entrypoint sh addon:ci -c ", "docker build "),
+    "publish-images.yml": ("build-scan-publish", 'docker run --rm "${IMAGE}:scan" sh -c ', "docker/build-push-action@"),
+}
+
+
+def _guard_present(workflow: str, cve: str) -> None:
+    job, prefix, build_marker = IMAGE_RUNS[workflow]
+    steps = _steps(workflow, job)
+    command = f"if {prefix}{UNREACHABLE_GUARDS[cve]}; then"
+    holders = [i for i, s in enumerate(steps) if command in s]
+    assert len(holders) == 1, f"{workflow} ({job}) must run the {cve} check exactly once: {command}"
+    step = steps[holders[0]]
+    after = re.match(r"(.*?)\bfi\b", step.split(command, 1)[1], re.S).group(1)
+    assert "::error::" in after and "exit 1" in after, f"the {cve} check in {workflow} must fail the job with ::error::"
+    assert "set -euo pipefail" in step and "continue-on-error" not in step
+    build_index = next(i for i, s in enumerate(steps) if build_marker in s)
+    assert build_index <= holders[0], f"the {cve} check in {workflow} must run after the image is built"
+
+
+def test_the_pull_request_image_job_refuses_the_three_unfixable_findings():
+    for cve in UNREACHABLE_GUARDS:
+        _guard_present("ci.yml", cve)
+
+
+def test_the_publish_boundary_step_refuses_the_three_unfixable_findings():
+    for cve in UNREACHABLE_GUARDS:
+        _guard_present("publish-images.yml", cve)

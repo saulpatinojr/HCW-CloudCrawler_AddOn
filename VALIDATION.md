@@ -738,3 +738,22 @@ Playwright for the picture.
   (`docs/operations/runbook.md`, "When the run is red").
 - The labels in `.github/labels.json` and the repository Discussions were not created (the initializer ran with
   `--skip-github`, having no signed-in `gh` here); the owner runs the template's GitHub step once.
+
+## Run 2026-12-18 (image checks for the three findings Debian will not fix in Debian 13)
+
+Two workflows and one test file changed; nothing in the application, the pane or the Dockerfile changed. The `image`
+job of `ci.yml` and the boundary step of `publish-images.yml` now fail when the image has a `sqlite3` program
+(CVE-2026-119586), `dpkg-source` (CVE-2026-91094), or a `yi_US`, CP1255 or CP1258 locale (CVE-2026-146838), or when
+`locale -a` cannot run. The commands are the ones the upstream App's `ci.yml` and `scripts/image-proofs.sh` already use.
+Toolchain: Linux cloud session, no Docker daemon; uv 0.13.17 with uv-managed CPython 3.15.3.
+
+| Check | Executed here | Result |
+| --- | --- | --- |
+| `uv sync --all-packages` | yes | installed |
+| `uv run ruff check . && uv run ruff format --check .` | yes | `All checks passed!`, `85 files already formatted` |
+| `uv run pytest -q --cov=src --cov-fail-under=85` | yes | 1853 passed; coverage 97.59 percent |
+| The new test fails when a check is removed | yes, by deleting each of the three command lines from each workflow in turn | `tests/security/test_publish_images_release_guard.py` failed in all six cases and passed with the files restored |
+| actionlint on `ci.yml` and `publish-images.yml` | yes | exit 0, no findings |
+| The locale command on this session's own shell | yes | exit 1 (no such locale), the answer a good image gives |
+| `git diff --check` | yes | clean |
+| The checks against the built image | **no**, CI only | no Docker daemon here; the `image` job builds the image on this pull request and runs them |
