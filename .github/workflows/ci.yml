@@ -145,6 +145,18 @@ jobs:
             echo '::error::the image started under an identity endpoint'; exit 1
           fi
           test "$(docker run --rm --entrypoint id addon:ci -u)" = "10001"
+          # CVE-2026-119586 (libsqlite3-0) is in the sqlite3 program; Debian 13 will not fix it, so it must stay absent.
+          if docker run --rm --entrypoint sh addon:ci -c "command -v sqlite3"; then
+            echo '::error::the sqlite3 command-line program is present in the image (CVE-2026-119586 relies on its absence)'; exit 1
+          fi
+          # CVE-2026-91094 (dpkg) is in dpkg-source; Debian 13 will not fix it, so it must stay absent.
+          if docker run --rm --entrypoint sh addon:ci -c "command -v dpkg-source"; then
+            echo '::error::dpkg-source is present in the image (CVE-2026-91094 relies on its absence)'; exit 1
+          fi
+          # CVE-2026-146838 (glibc) needs a yi_US or CP1255/CP1258 locale; this also fails if locale -a cannot run.
+          if docker run --rm --entrypoint sh addon:ci -c 'l=$(locale -a) || exit 0; printf "%s\n" "$l" | grep -qiE "yi_us|cp125[58]" && exit 0; case "${LANG:-}${LC_ALL:-}${LC_CTYPE:-}" in *yi_US*|*[Cc][Pp]1255*) exit 0;; esac; exit 1'; then
+            echo '::error::the image has a yi_US, CP1255 or CP1258 locale, or locale -a could not run (CVE-2026-146838 relies on their absence)'; exit 1
+          fi
           # The hardened run, as the lab host runs it (read-only with no writable path at all, no capability, the same
           # memory and process limits), then a real round trip inside it: the pane, the four sample files and an upload
           # from start to finish. The unit tests read the repository's folders, not the image's.

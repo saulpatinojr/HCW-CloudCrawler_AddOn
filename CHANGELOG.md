@@ -70,6 +70,19 @@ once, merge one before rebasing the next.
   `tests/security/test_publish_images_release_guard.py` now catches an `if:` at any indent on the guard step; before,
   its check could never match.
 
+### Security
+
+- **The image checks now refuse the three things that would make the base image's unfixable flaws reachable.** The
+  Debian 13 base image carries three HIGH findings that Debian has decided not to fix in Debian 13: CVE-2026-119586 in
+  `libsqlite3-0` (the flaw is in the `sqlite3` command-line program), CVE-2026-91094 in `dpkg` (the flaw is in
+  `dpkg-source`) and CVE-2026-146838 in glibc (it needs a Yiddish `yi_US` locale or the CP1255 or CP1258 character
+  set). The release scan reports only flaws that have a fix, so these never show up there. None of them can be
+  reached in this image today, because the image has no `sqlite3` program, no `dpkg-source` and no such locale. The
+  `image` job of `ci.yml` (every pull request) and the boundary step of `publish-images.yml` (every release build) now
+  fail if any of the three appears, or if `locale -a` cannot run, using the same checks as the upstream App. The test
+  in `tests/security/test_publish_images_release_guard.py` fails if any of the six checks is removed. Nothing in the
+  application or the image changed.
+
 ## [0.3.4] - 2026-12-16
 
 This release exists so that the lab image is published again on the `python:3.15.3-slim-trixie` base image, and the
