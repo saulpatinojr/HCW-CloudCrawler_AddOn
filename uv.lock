@@ -4,7 +4,7 @@ requires-python = ">=3.15.2, <3.16"
 
 [[manifest.dependency-metadata]]
 name = "cloud-crawler-core"
-version = "0.1.1"
+version = "0.2.0"
 requires-dist = ["pydantic>=2.14,<3"]
 
 [[package]]
@@ -141,13 +141,13 @@ wheels = [
 
 [[package]]
 name = "cloud-crawler-core"
-version = "0.1.1"
-source = { url = "https://github.com/saulpatinojr/HCW-CloudCrawler_App/releases/download/v0.1.1/cloud_crawler_core-0.1.1-py3-none-any.whl" }
+version = "0.2.0"
+source = { url = "https://github.com/saulpatinojr/HCW-CloudCrawler_App/releases/download/v0.2.0/cloud_crawler_core-0.2.0-py3-none-any.whl" }
 dependencies = [
     { name = "pydantic" },
 ]
 wheels = [
-    { url = "https://github.com/saulpatinojr/HCW-CloudCrawler_App/releases/download/v0.1.1/cloud_crawler_core-0.1.1-py3-none-any.whl", hash = "sha256:45a5def595b2de85f0d07693bc4e8fcdd4c6afd65a052d4a5fa3288a66012edc" },
+    { url = "https://github.com/saulpatinojr/HCW-CloudCrawler_App/releases/download/v0.2.0/cloud_crawler_core-0.2.0-py3-none-any.whl", hash = "sha256:19f48f6ea514db52ec7237590ae0c66ade0b29c3820682ac1e9fb1c9147a8730" },
 ]
 
 [package.metadata]
@@ -175,7 +175,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "cloud-crawler-core", url = "https://github.com/saulpatinojr/HCW-CloudCrawler_App/releases/download/v0.1.1/cloud_crawler_core-0.1.1-py3-none-any.whl" },
+    { name = "cloud-crawler-core", url = "https://github.com/saulpatinojr/HCW-CloudCrawler_App/releases/download/v0.2.0/cloud_crawler_core-0.2.0-py3-none-any.whl" },
     { name = "fastapi", specifier = "==0.167.0" },
     { name = "pydantic", specifier = "==2.14.4" },
     { name = "uvicorn", specifier = "==0.56.0" },
