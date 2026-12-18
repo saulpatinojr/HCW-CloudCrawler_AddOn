@@ -2,11 +2,11 @@
 
 The gate pass fails the run on any HIGH or CRITICAL finding that has a fix (`ignore-unfixed: true`) and reads no ignore
 file, so nothing written in the register can hide a fixable finding. The register pass after it scans again with the
-unfixed findings included and the register as its ignore file; it never fails the run and reports every finding the
-register does not accept (`scripts/image_scan_register.py`). These tests hold the register's entries to their rules
-(every field, a reason long enough to check, an owner, a real date that is neither past nor more than 180 days ahead,
-no duplicate ids) and the workflow to that shape. They are static checks of the files; how Trivy and GitHub behave on
-a run is recorded in VALIDATION.md.
+unfixed findings included and the register as its ignore file; it does not fail the run (if it breaks, the report
+shows a warning) and reports every finding the register does not accept (`scripts/image_scan_register.py`). These
+tests hold the register's entries to their rules (every field, a reason long enough to check, an owner, a real date
+that is neither past nor more than 180 days ahead, no duplicate ids) and the workflow to that shape. They are static
+checks of the files; how Trivy and GitHub behave on a run is recorded in VALIDATION.md.
 """
 
 from __future__ import annotations
@@ -243,10 +243,38 @@ def test_nothing_feeds_an_ignore_file_to_the_gate_by_another_route():
     assert "TRIVY_IGNOREFILE" not in body, "an environment variable would reach the gate too"
     assert "GITHUB_ENV" not in body
     assert not (ROOT / ".trivyignore").exists(), "Trivy reads a file named .trivyignore by itself, gate included"
-    assert not (ROOT / "trivy.yaml").exists(), "Trivy reads trivy.yaml by itself, gate included"
+    for name in ("trivy.yaml", "trivy.yml"):
+        assert not (ROOT / name).exists(), f"Trivy reads {name} by itself, gate included"
 
 
-def test_the_register_pass_follows_the_gate_reads_the_register_and_never_fails():
+def _env_block(text: str, indent: int) -> str:
+    """The body of the `env:` mapping written at exactly `indent` spaces (block or flow form), or ''."""
+    pad = " " * indent
+    match = re.search(rf"(?m)^{pad}env:[ \t]*(\{{[^\n]*\}})?[ \t]*\n((?:{pad}  [^\n]*\n)*)", text)
+    return (match.group(1) or "") + match.group(2) if match else ""
+
+
+def test_no_trivy_setting_sits_in_the_workflow_or_job_environment():
+    # A TRIVY_* key at workflow or job level reaches every step, the gate included; the register pass's own settings
+    # live on that step alone.
+    code = "\n".join(
+        line
+        for line in WORKFLOW.read_text(encoding="utf-8").replace("\r\n", "\n").split("\n")
+        if not line.lstrip().startswith("#")
+    )
+    head, jobs = code.split("\njobs:\n", 1)
+    assert "TRIVY_" not in _env_block(head + "\n", 0), "no TRIVY_ setting in the workflow-level env"
+    for job in re.split(r"(?m)^  (?=[a-z-]+:\n)", jobs):
+        before_steps = job.split("\n    steps:", 1)[0] + "\n"
+        assert "TRIVY_" not in _env_block(before_steps, 4), "no TRIVY_ setting in a job-level env"
+
+
+def test_both_trivy_passes_share_the_default_cache_directory():
+    for step in TRIVY_STEPS:
+        assert _setting(step, "cache-dir") is None, "both passes use the default cache, so they share one database"
+
+
+def test_the_register_pass_follows_the_gate_reads_the_register_and_does_not_fail_the_run():
     gate_index, register_index = (STEPS.index(s) for s in TRIVY_STEPS)
     publish_gate = next(i for i, s in enumerate(STEPS) if s.startswith("name: Publishing is enabled"))
     assert gate_index < register_index < publish_gate, "gate, then register pass, then the decision to publish"
@@ -261,6 +289,24 @@ def test_the_register_pass_follows_the_gate_reads_the_register_and_never_fails()
     assert not re.search(r"(?m)^\s*if:", register)
 
 
+def test_the_register_pass_reuses_the_gates_database_and_is_advisory():
+    register = TRIVY_STEPS[1]
+    # The pinned trivy-action restores its own actions/cache on every call unless cache is "false", and Trivy would
+    # download the databases again without the two skip settings; the gate has just fetched them.
+    assert _setting(register, "cache") == "false"
+    assert _setting(register, "TRIVY_SKIP_DB_UPDATE") == "true"
+    assert _setting(register, "TRIVY_SKIP_JAVA_DB_UPDATE") == "true"
+    # Advisory: a broken register pass must not stop a release the gate has already passed.
+    assert re.search(r"(?m)^\s*continue-on-error:\s*true\s*$", register)
+
+
+def test_the_gate_keeps_its_teeth():
+    gate = TRIVY_STEPS[0]
+    assert "continue-on-error" not in gate
+    assert not re.search(r"(?m)^\s*if:", gate)
+    assert "TRIVY_SKIP" not in gate and _setting(gate, "cache") is None, "the gate fetches a fresh database"
+
+
 def test_the_report_step_turns_the_register_pass_into_warnings():
     register = TRIVY_STEPS[1]
     output = _setting(register, "output")
@@ -269,6 +315,8 @@ def test_the_report_step_turns_the_register_pass_into_warnings():
     assert "python scripts/image_scan_register.py" in report
     assert _setting(report, "REPORT") == output
     assert "continue-on-error" not in report
+    conditions = re.findall(r"(?m)^\s*if:\s*(.+?)\s*$", report)
+    assert conditions == ["always()"], "the report runs even when the register pass breaks, so the break is shown"
 
 
 # --- the report script ------------------------------------------------------------------------------------------------
@@ -322,10 +370,12 @@ def test_a_clean_register_pass_says_so_and_warns_nothing(tmp_path, monkeypatch, 
     assert "::warning" not in out and "Nothing to decide." in out
 
 
-@pytest.mark.parametrize("content", [None, "not json", "[]"])
-def test_a_missing_or_unreadable_report_is_a_warning_and_never_fails(tmp_path, capsys, content):
+@pytest.mark.parametrize("content", [None, "not json", "[]", "{}", '{"Something": 1}', b"\xff\xfe"])
+def test_a_missing_or_unreadable_report_is_a_warning_and_exits_0(tmp_path, capsys, content):
     path = tmp_path / "report.json"
-    if content is not None:
+    if isinstance(content, bytes):
+        path.write_bytes(content)
+    elif content is not None:
         path.write_text(content, encoding="utf-8")
     assert report_script.main(["x", str(path)]) == 0
     assert "::warning title=Image scan register::the register pass left no readable report" in capsys.readouterr().out
@@ -337,3 +387,78 @@ def test_a_package_name_cannot_inject_a_second_workflow_command():
     warnings, summary = report_script.render(rows)
     assert len(warnings) == 1 and "\n" not in warnings[0] and "%0A::error::x" in warnings[0]
     assert "evil ::error::x" in summary
+
+
+@pytest.mark.parametrize(
+    "report",
+    [
+        {"Results": ["x"]},
+        {"Results": {"a": 1}},
+        {"Results": [{"Vulnerabilities": ["x"]}]},
+        {"Results": [{"Vulnerabilities": {"a": 1}}]},
+        {"Results": "x"},
+        {"SchemaVersion": 2, "Results": [None, 3, {"Vulnerabilities": [None, _vuln("CVE-2026-0005")]}]},
+    ],
+)
+def test_an_unexpected_shape_is_a_warning_not_a_crash_or_a_clean_bill(tmp_path, monkeypatch, capsys, report):
+    path = tmp_path / "report.json"
+    path.write_text(json.dumps(report), encoding="utf-8")
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    assert report_script.main(["x", str(path)]) == 0
+    out = capsys.readouterr().out
+    assert "are not of the shape Trivy writes" in out
+    assert "Nothing to decide." not in out and "Nothing to decide." not in summary.read_text(encoding="utf-8")
+
+
+def test_well_formed_entries_beside_odd_ones_are_still_reported(capsys):
+    report = {"Results": [None, {"Vulnerabilities": [None, _vuln("CVE-2026-0005")]}]}
+    assert [r["id"] for r in report_script.unaccepted(report)] == ["CVE-2026-0005"]
+    assert report_script.odd_entries(report) == 2
+
+
+def test_a_trivy_report_with_no_results_key_is_read_as_clean(tmp_path, monkeypatch, capsys):
+    # Trivy leaves Results out when it found nothing; SchemaVersion says the file is a Trivy report.
+    path = tmp_path / "report.json"
+    path.write_text(json.dumps({"SchemaVersion": 2, "ArtifactName": "img"}), encoding="utf-8")
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    assert report_script.main(["x", str(path)]) == 0
+    out = capsys.readouterr().out
+    assert "::warning" not in out and "Nothing to decide." in out
+
+
+def test_a_step_summary_that_cannot_be_written_is_a_warning_and_exits_0(tmp_path, monkeypatch, capsys):
+    path = tmp_path / "report.json"
+    path.write_text(json.dumps(REPORT), encoding="utf-8")
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "no-such-folder" / "summary.md"))
+    assert report_script.main(["x", str(path)]) == 0
+    assert "::warning title=Image scan register::the step summary could not be written" in capsys.readouterr().out
+
+
+def test_a_wrong_number_of_arguments_is_a_warning_and_exits_0(capsys):
+    assert report_script.main(["x"]) == 0
+    assert "::warning title=Image scan register::" in capsys.readouterr().out
+
+
+def test_anything_unexpected_is_a_warning_and_exits_0(monkeypatch, capsys):
+    def boom(_argv):
+        raise RuntimeError("unexpected")
+
+    monkeypatch.setattr(report_script, "_main", boom)
+    assert report_script.main(["x", "y"]) == 0
+    assert "::warning title=Image scan register::the report could not be read (RuntimeError)" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("raw", "cell"),
+    [
+        ("a|b", "a\\|b"),
+        ("a\\|b", "a\\\\\\|b"),
+        ("a\\b", "a\\\\b"),
+        ("a\r\nb", "a b"),
+        ("a\rb", "a b"),
+        ("  a   b  ", "a b"),
+    ],
+)
+def test_a_table_cell_cannot_break_the_table(raw, cell):
+    assert report_script._cell(raw) == cell

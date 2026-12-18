@@ -81,7 +81,7 @@ UNREACHABLE_GUARDS = {
     "CVE-2026-91094": '"command -v dpkg-source"',
     "CVE-2026-146838": (
         '\'l=$(locale -a) || exit 0; printf "%s\\n" "$l" | grep -qiE "yi_us|cp125[58]" && exit 0; '
-        'case "${LANG:-}${LC_ALL:-}${LC_CTYPE:-}" in *yi_US*|*[Cc][Pp]1255*) exit 0;; esac; exit 1\''
+        'case "${LANG:-}${LC_ALL:-}${LC_CTYPE:-}" in *yi_US*|*[Cc][Pp]1255*|*[Cc][Pp]1258*) exit 0;; esac; exit 1\''
     ),
 }
 IMAGE_RUNS = {
@@ -112,3 +112,13 @@ def test_the_pull_request_image_job_refuses_the_three_unfixable_findings():
 def test_the_publish_boundary_step_refuses_the_three_unfixable_findings():
     for cve in UNREACHABLE_GUARDS:
         _guard_present("publish-images.yml", cve)
+
+
+def test_the_locale_guard_names_cp1255_and_cp1258_in_both_the_list_and_the_environment():
+    # locale -a is matched by grep, LANG/LC_ALL/LC_CTYPE by a case pattern; a charset named in one and not the other
+    # lets an image that sets (rather than compiles) a CP1258 locale through.
+    guard = UNREACHABLE_GUARDS["CVE-2026-146838"]
+    grep_part, case_part = guard.split("case ", 1)
+    assert "cp125[58]" in grep_part
+    for pattern in ("*yi_US*", "*[Cc][Pp]1255*", "*[Cc][Pp]1258*"):
+        assert pattern in case_part, f"the case pattern of the locale guard must include {pattern}"

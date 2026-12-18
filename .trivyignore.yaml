@@ -22,9 +22,21 @@
 # "affected", and "fix_deferred" for CVE-2026-9538). The image's files were read from its layers (no Docker), and the
 # Python checks were run in this repository's environment with the engine on main (cloud-crawler-core 0.2.0).
 # What this image is: infrastructure/docker/Dockerfile installs no Debian package of its own (it only runs apt-get
-# upgrade on the python base), and the container runs one Python process, python -m cloud_crawler_lab, as uid 10001.
+# upgrade on the python base), and the container runs one Python process, python -m cloud_crawler_lab, as uid 10001
+# (the Dockerfile's USER line). LANG=C.UTF-8 comes from the python base image's environment (its config's Env, read
+# from the registry on 2026-12-18); the Dockerfile does not set it.
+# How it is run: every capability dropped (cap_drop ALL) and no-new-privileges, which stops a setuid program from
+# gaining any privilege. The image itself sets neither; they are set where the container is started:
+# docker-compose.yml (lines 22-25) here, and the website's lab-host role
+# (saulpatinojr/HCW-HybridCloudWorks, lab-host/ansible/roles/addons/tasks/main.yml, cap_drop ALL and
+# no-new-privileges:true on the add-on container). The publish check runs the image the same way.
+# Setuid and setgid files in the image (from its layers on 2026-12-18, all from the Debian base): setuid root
+# (-rwsr-xr-x 0/0) /usr/bin/mount, umount, su, passwd, chfn, chsh, gpasswd and newgrp; setgid shadow (-rwxr-sr-x
+# 0/42) /usr/bin/chage, expiry and /usr/sbin/unix_chkpwd; /var/mail is a setgid mail directory. nsenter is not setuid
+# (-rwxr-xr-x 0/0).
 #
-# Status: proposed; the owner accepts the entries by merging this file.
+# Status: the reasons follow the owner's accepted register in saulpatinojr/HCW-CloudCrawler_App (.trivyignore.yaml
+# there) and were re-checked for this image. The owner can reject any entry by removing it.
 vulnerabilities:
   - id: CVE-2025-69720
     statement: >-
@@ -53,32 +65,43 @@ vulnerabilities:
   - id: CVE-2026-76642
     statement: >-
       util-linux 2.41.5-0+deb13u1 (bsdutils, libblkid1, liblastlog2-2, libmount1, libsmartcols1, libuuid1, login, mount,
-      util-linux). The flaw is in mount(8) running post-mount hooks after a failed helper. It needs the mount system
-      call, which a container does not have without CAP_SYS_ADMIN (Docker does not grant it by default, and
-      docker-compose.yml and the publish check drop every capability), and a person already running commands inside the
-      container. The application never runs mount. Trivy reports no fixed version.
+      util-linux). The flaw is in mount(8) running post-mount hooks after a failed helper. /usr/bin/mount is setuid
+      root in this image (as Debian ships it), but the container runs with no-new-privileges, so the setuid bit gives
+      no privilege, and with every capability dropped, so it has no CAP_SYS_ADMIN for the mount system call; both are
+      set where it is started (docker-compose.yml lines 22-25 and the website's lab-host addons role), not by the image.
+      It also needs a person already running commands inside the container as uid 10001. The application never runs
+      mount. Trivy reports no fixed version.
     owner: saulpatinojr
     expired_at: 2027-01-23
   - id: CVE-2026-78408
     statement: >-
       util-linux 2.41.5-0+deb13u1 (same packages as CVE-2026-76642). The flaw is in nsenter --join-cgroup. nsenter is
-      installed but needs privileges a container does not have (no CAP_SYS_ADMIN) and a person already running commands
-      inside it; the application never runs nsenter. Trivy reports no fixed version.
+      installed but not setuid (-rwxr-xr-x in the image's layers), and it needs CAP_SYS_ADMIN, which the container does
+      not have: it runs as uid 10001 with every capability dropped (docker-compose.yml lines 22-25 and the website's
+      lab-host addons role; the image itself does not drop them). It also needs a person already running commands
+      inside the container; the application never runs nsenter. Trivy reports no fixed version.
     owner: saulpatinojr
     expired_at: 2027-01-23
   - id: CVE-2026-78409
     statement: >-
-      util-linux 2.41.5-0+deb13u1 (same packages as CVE-2026-76642). The flaw is in the X-mount.subdir option, which
-      works only for a mount that an /etc/fstab entry authorizes. The image's /etc/fstab holds only the comment
-      "UNCONFIGURED FSTAB FOR BASE SYSTEM" and no entries (read from its layers on 2026-12-18), so the option cannot be
-      reached. Trivy reports no fixed version.
+      util-linux 2.41.5-0+deb13u1 (same packages as CVE-2026-76642). The flaw is in the X-mount.subdir option of a
+      mount that a non-root user is allowed to make through an /etc/fstab entry. /usr/bin/mount is setuid root in this
+      image, but the container runs as uid 10001 with no-new-privileges, so the setuid bit gives no privilege, and with
+      every capability dropped, so there is no CAP_SYS_ADMIN for the mount system call; both are set where it is
+      started (docker-compose.yml lines 22-25 and the website's lab-host addons role), not by the image. The image's
+      /etc/fstab is also 37 bytes, only the comment "UNCONFIGURED FSTAB FOR BASE SYSTEM" with no entries (read from its
+      layers on 2026-12-18). The application never runs mount. Trivy reports no fixed version.
     owner: saulpatinojr
     expired_at: 2027-01-23
   - id: CVE-2026-78410
     statement: >-
-      util-linux 2.41.5-0+deb13u1 (same packages as CVE-2026-76642). The flaw is in restricted bind mounts, which work
-      only for a mount that an /etc/fstab entry authorizes. The image's /etc/fstab has no entries (read from its layers
-      on 2026-12-18), so the flaw cannot be reached. Trivy reports no fixed version.
+      util-linux 2.41.5-0+deb13u1 (same packages as CVE-2026-76642). The flaw is in restricted bind mounts, which a
+      non-root user can make only through an /etc/fstab entry. /usr/bin/mount is setuid root in this image, but the
+      container runs as uid 10001 with no-new-privileges, so the setuid bit gives no privilege, and with every
+      capability dropped, so there is no CAP_SYS_ADMIN for the mount system call; both are set where it is started
+      (docker-compose.yml lines 22-25 and the website's lab-host addons role), not by the image. The image's /etc/fstab
+      also has no entries (read from its layers on 2026-12-18). The application never runs mount. Trivy reports no
+      fixed version.
     owner: saulpatinojr
     expired_at: 2027-01-23
   - id: CVE-2026-9538
@@ -146,9 +169,11 @@ vulnerabilities:
       the active LC_CTYPE locale uses the CP1255 (or CP1258) character set; MB_CUR_MAX comes from that locale. Of
       glibc's locales only yi_US uses CP1255 and none uses CP1258. The CP1255 and CP1258 converter modules (gconv) are
       in libc6, but iconv is given the output buffer's size and does not size it by MB_CUR_MAX, and Python's own cp1255
-      codec does not use glibc. The image's only compiled locale is C.utf8 (read from /usr/lib/locale on 2026-12-18), it
-      sets LANG=C.UTF-8, and nothing in src/ or the engine calls setlocale or sets LOCPATH; the container runs one
-      Python process as uid 10001. The C library cannot be removed. The boundary step of publish-images.yml and the
+      codec does not use glibc. The image's only compiled locale is C.utf8 (read from /usr/lib/locale on 2026-12-18),
+      and LANG=C.UTF-8 comes from the python base image's environment. The only setlocale call is CPython's own
+      setlocale(LC_CTYPE, "") at startup, which picks C.UTF-8 from that LANG and is harmless with no CP1255 or CP1258
+      locale present; nothing in src/ or the engine calls setlocale or sets LOCPATH. The container runs one Python
+      process as uid 10001. The C library cannot be removed. The boundary step of publish-images.yml and the
       image job of ci.yml fail if a yi_US, CP1255 or CP1258 locale is present or named, or if locale -a cannot run.
       Trivy reports no fixed version.
     owner: saulpatinojr
