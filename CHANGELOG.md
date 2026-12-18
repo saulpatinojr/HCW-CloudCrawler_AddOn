@@ -26,6 +26,21 @@ once, merge one before rebasing the next.
   first pass does not read the file, so nothing in it can hide a problem that has a fix.
   `tests/security/test_image_scan_register.py` checks the file's rules and both passes;
   `scripts/image_scan_register.py` writes the warnings and the table.
+- **A weekly reminder before an accepted image risk runs out.** Each entry in `.trivyignore.yaml` (the accepted-risk
+  register for the image scan) has a review date, `expired_at`. On that date the scanner stops hiding the problem and
+  the register test fails on every pull request, and nothing used to warn anyone beforehand. The new workflow
+  `.github/workflows/register-expiry.yml` reads the register every Monday at 03:41 UTC (and on a manual run). When an
+  entry's date is 14 days away or less, or already past, it opens one issue labelled `image-scan-register` that lists
+  the entries and says what to do (scan again; delete the entry if a fix exists, otherwise re-check the reason and move
+  the date at most 180 days, in a reviewed pull request, which also closes the issue). While that issue is open it never
+  opens a second. A register
+  it cannot read (missing, empty, or an entry without a proper date) turns the run red instead of passing quietly. It
+  uses only the built-in `GITHUB_TOKEN`, with read access to the code and write access to issues; no stored
+  credential. The four SQLite entries expire on 2027-01-15, so the first issue is due on Monday 2027-01-04.
+  GitHub switches off scheduled workflows in a public repository after 60 days without activity; the register test
+  failing on pull requests once a date passes stays as the second safety net.
+  `tests/security/test_register_expiry_workflow.py` checks the workflow's settings and runs its script against
+  stand-in `gh`, `date` and `yq` programs.
 - **The documents the three sibling add-ons already had.** `AGENTS.md` (where a coding agent starts),
   `docs/README.md` (an index of every document), `docs/demo/user-guide.md` (for a visitor: what to upload, how to
   read the four verdicts, how to take the report away and delete the result), `docs/demo/output-bundle.md` (the three
@@ -89,6 +104,12 @@ once, merge one before rebasing the next.
 
 ### Security
 
+- **The image scanner is pinned to Trivy 0.76.1.** The scan in `publish-images.yml` used whatever Trivy version its
+  action installs by default, which is 0.70.0. Trivy releases before 0.72.0 have a path-traversal flaw in plugin
+  installation (GHSA-69fq-xp46-6x23). The scan now asks for 0.76.1, the version the upstream App scans with; the action
+  checks the download against the release's published checksums. The second scan pass reuses the same program.
+  `tests/security/test_image_scan_register.py` fails if the version is removed, is not an exact release, or is older
+  than 0.72.0.
 - **The image checks now refuse the three things that would make the base image's unfixable flaws reachable.** The
   Debian 13 base image carries three HIGH findings that Debian has decided not to fix in Debian 13: CVE-2026-119586 in
   `libsqlite3-0` (the flaw is in the `sqlite3` command-line program), CVE-2026-91094 in `dpkg` (the flaw is in

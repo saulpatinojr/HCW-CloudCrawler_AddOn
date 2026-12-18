@@ -1,0 +1,96 @@
+# Actions are pinned to full commit SHAs (version in the trailing comment); Dependabot (github-actions ecosystem) proposes updates.
+# What this does, in plain words. .trivyignore.yaml is the image scan's accepted-risk register: each entry is a known,
+# unfixed problem in the base image that the owner chose to live with until its expired_at date. On that date Trivy (the
+# image scanner in publish-images.yml) stops hiding the problem and tests/security/test_image_scan_register.py starts
+# failing on every pull request. Nobody would otherwise know the date was coming, so every Monday this workflow reads the
+# register and, when any entry's date is 14 days away or less (or already past), opens ONE issue labelled
+# image-scan-register that lists the entries and says what to do. While that issue is open it opens no second one.
+# A register it cannot read (missing file, a yq error, or no entries at all) makes the run red, which is what the daily
+# session that finishes scheduled-job output picks up.
+# It uses only the built-in GITHUB_TOKEN (issues: write to open the issue and its label); no stored credential.
+# The same workflow is kept in every repository with this register; only these comments name the repository.
+# tests/security/test_register_expiry_workflow.py holds its shape and runs its script against stand-in programs.
+# Run it by hand with: gh workflow run register-expiry.yml --ref main
+# GitHub turns off scheduled workflows in a public repository after 60 days with no activity
+# (https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/disabling-and-enabling-a-workflow);
+# the register test failing on every pull request once a date passes is the second safety net.
+name: register-expiry
+on:
+  schedule:
+    - cron: "41 3 * * 1"
+  workflow_dispatch:
+permissions: {}
+concurrency: { group: register-expiry, cancel-in-progress: false }
+jobs:
+  remind:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # "\(.expired_at) \(.id)" and not .expired_at + " " + .id: mikefarah yq reads an unquoted date as a timestamp,
+      # and adding a string to a timestamp is read as adding a duration ("unable to parse duration"). An empty list
+      # prints a line holding one space (dropped below) and a missing field prints null (refused below: only a CVE or GHSA id may reach the issue).
+      - name: Open one issue when a register entry is due within 14 days
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          register=.trivyignore.yaml
+          label=image-scan-register
+          if [ ! -f "$register" ]; then echo "::error::$register is missing, so no entry's date can be checked"; exit 1; fi
+          if ! raw="$(yq -r '.vulnerabilities[] | "\(.expired_at) \(.id)"' "$register")"; then
+            echo "::error::yq could not read $register"; exit 1
+          fi
+          entries="$(grep -v '^[[:space:]]*$' <<< "$raw" || true)"
+          if [ -z "$entries" ]; then echo "::error::$register has no entries to check"; exit 1; fi
+          while IFS= read -r line; do
+            if ! [[ "$line" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}\ (CVE|GHSA)-[A-Za-z0-9-]+$ ]]; then
+              echo "::error::an entry in $register has no YYYY-MM-DD expired_at or no CVE/GHSA id: $line"; exit 1
+            fi
+          done <<< "$entries"
+          limit="$(date -u -d '+14 days' +%F)"
+          sorted="$(sort <<< "$entries")"
+          earliest="${sorted%% *}"
+          due="$(awk -v limit="$limit" '($1 "") <= (limit "")' <<< "$sorted")"
+          if [ -z "$due" ]; then
+            echo "No entry is due by $limit. The earliest expired_at is $earliest."
+            exit 0
+          fi
+          echo "Entries due by $limit:"; printf '%s\n' "$due"
+          gh label create "$label" --color D93F0B --description "An accepted-risk entry in .trivyignore.yaml is due for review" --force
+          open="$(gh issue list --label "$label" --state open --json number --jq length)"
+          if [ "$open" != "0" ]; then
+            echo "An open issue labelled $label already exists: $(gh issue list --label "$label" --state open --json number --jq '.[].number' | tr '\n' ' ')"
+            exit 0
+          fi
+          body="$(mktemp)"
+          {
+            echo "Some entries in the image scan's accepted-risk register (\`.trivyignore.yaml\`) reach their review date within 14 days:"
+            echo
+            echo "| Entry | Review by (expired_at) |"
+            echo "| --- | --- |"
+            while read -r when id; do echo "| $id | $when |"; done <<< "$due"
+            echo
+            echo "What happens on that date: the image scanner stops hiding the finding, and the repository's register test starts failing on every pull request until the entry is looked at again."
+            echo
+            echo "What to do, for each entry:"
+            echo
+            echo "1. Run the image scan again (a manual dry run, on \`main\`, of the workflow that builds and scans the image; it publishes nothing) and read which unfixed findings it reports."
+            echo "2. If a fixed package exists now, delete the entry and rebuild the image."
+            echo "3. If not, check that the entry's statement is still true for this image, then move \`expired_at\` forward by at most 180 days, in a reviewed pull request that says what was checked."
+            echo "4. Never move a date only to make a run green: the reason has to be one you could defend to a reviewer."
+            echo
+            echo "Close this issue in the pull request that removes the entries or moves their dates; while it stays open, the next reminder is not opened."
+            echo
+            echo "The register: https://github.com/$GH_REPO/blob/main/.trivyignore.yaml"
+            echo
+            echo "---"
+            echo "_Opened by the weekly register-expiry workflow._"
+          } > "$body"
+          gh issue create --title "Image scan register: entries due for review by $earliest" --label "$label" --body-file "$body"

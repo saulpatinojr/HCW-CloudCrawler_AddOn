@@ -307,6 +307,50 @@ def test_the_gate_keeps_its_teeth():
     assert "TRIVY_SKIP" not in gate and _setting(gate, "cache") is None, "the gate fetches a fresh database"
 
 
+# 0.72.0 is the first Trivy release with the plugin path-traversal fix (GHSA-69fq-xp46-6x23); the pinned trivy-action's
+# own default is older, so the gate names a version itself. The register pass installs nothing (skip-setup-trivy) and
+# runs the binary the gate put on PATH, so this one pin covers both passes.
+MIN_TRIVY = (0, 72, 0)
+
+
+def trivy_version_problem(version: str | None) -> str | None:
+    """Why a gate's `version:` input is not acceptable, or None when it is an exact release at or above MIN_TRIVY."""
+    if version is None:
+        return "the gate must set version: (the action's default Trivy is older than 0.72.0)"
+    match = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", version)
+    if not match:
+        return f"version {version!r} is not an exact release such as v0.76.1 (latest, ranges and blanks move)"
+    if tuple(int(part) for part in match.groups()) < MIN_TRIVY:
+        return f"version {version} is older than 0.72.0, which has the plugin path-traversal fix"
+    return None
+
+
+def test_the_gate_pins_trivy_at_or_above_the_fixed_release():
+    assert trivy_version_problem(_setting(TRIVY_STEPS[0], "version")) is None
+
+
+@pytest.mark.parametrize(
+    ("version", "expected"),
+    [
+        (None, "must set version"),
+        ("latest", "not an exact release"),
+        ("0.76.1", "not an exact release"),
+        ("v0.76", "not an exact release"),
+        ("", "not an exact release"),
+        ("v0.70.0", "older than 0.72.0"),
+        ("v0.71.9", "older than 0.72.0"),
+    ],
+)
+def test_a_missing_moving_or_old_trivy_version_is_refused(version, expected):
+    problem = trivy_version_problem(version)
+    assert problem is not None and expected in problem
+
+
+@pytest.mark.parametrize("version", ["v0.72.0", "v0.76.1", "v1.0.0"])
+def test_the_fixed_release_and_later_are_accepted(version):
+    assert trivy_version_problem(version) is None
+
+
 def test_the_report_step_turns_the_register_pass_into_warnings():
     register = TRIVY_STEPS[1]
     output = _setting(register, "output")
