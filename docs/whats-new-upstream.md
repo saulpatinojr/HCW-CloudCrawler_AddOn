@@ -31,6 +31,21 @@ host); nothing under `packages/` had changed since commit `4ba5add`.
 
 ## What changed
 
+### 2026-12-18: the App prepares release `v0.2.0` (the engine's code is unchanged)
+
+- **A new engine version is on its way.** The App moves its version from 0.1.1 to 0.2.0 (App pull request
+  [126](https://github.com/saulpatinojr/HCW-CloudCrawler_App/pull/126)). The owner pushes the tag `v0.2.0` once that
+  is merged and both of the App's dry runs are green.
+- **The engine's code is the same as in 0.1.1.** Between `v0.1.1` and the release commit, `packages/cloud-crawler-core/src`
+  differs in two lines: the version constant and one word in a comment. Nothing that runs changed. What differs is the
+  package around it, all of which this edition already meets: it needs Python 3.15.2 or later (this repository requires
+  `>=3.15.2,<3.16`), and the wheel and source archive carry the licence text.
+- **The release has a fourth file**, `cloud_crawler_core-0.2.0.intoto.jsonl`: signed proof of which workflow, tag and
+  commit built the wheel. `core-update.yml` pins the wheel by URL and sha256 as before and does not need it.
+- **What happens here:** once `v0.2.0` is published, `core-update.yml` (every six hours, or started by hand) opens the
+  pull request that moves the `# CORE_REF` pin from `v0.1.1` to `v0.2.0`. That pull request is reviewed and merged like
+  any other; update the "Current upstream state" table above when it merges.
+
 ### 2026-12-18: the App gains an image release workflow and a hosted run (nothing changes here)
 
 - **A second workflow now runs on the App's release tags.** From the first release after `v0.1.1`, a version tag in
