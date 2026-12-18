@@ -1,7 +1,9 @@
 # Actions are pinned to full commit SHAs (version in the trailing comment); Dependabot (github-actions ecosystem) proposes updates.
 # Lab image: docker.io/hybridcloudworks/img-cc-lab-addon, published on v* tags by digest through the Docker OIDC
 # connection: no DOCKERHUB_USERNAME/DOCKERHUB_TOKEN secrets, workload identity only.
-# Order: build locally -> edition-boundary check inside the image -> Trivy -> push with provenance + SBOM -> attest -> digest.
+# Order: build locally -> edition-boundary check inside the image -> Trivy gate (fixable HIGH/CRITICAL fail) ->
+# Trivy register pass (unfixed findings not accepted in .trivyignore.yaml are warned, never fail) -> push with
+# provenance + SBOM -> attest -> digest.
 # A failing scan or boundary check publishes nothing. The website pins the printed digest in lab-host group_vars.
 # Until the owner creates the OIDC connection and sets DOCKERHUB_ENABLED=true / DOCKERHUB_CONNECTION=<uuid>, the push is
 # skipped and the website row stays `coming`.
@@ -83,6 +85,25 @@ jobs:
       - name: Scan before publishing (HIGH/CRITICAL, fixed only)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with: { image-ref: "${{ env.IMAGE }}:scan", exit-code: "1", severity: "HIGH,CRITICAL", ignore-unfixed: true }
+      # The register pass: the same Trivy (skip-setup-trivy reuses the binary the gate installed) scans again with the
+      # unfixed findings included and .trivyignore.yaml as its ignore file. It never fails the run (exit-code 0); every
+      # HIGH/CRITICAL finding the file does not accept becomes a warning and a row in the step summary. The gate above
+      # does not read .trivyignore.yaml (Trivy only reads a file named .trivyignore by itself), so no entry can hide a
+      # finding that has a fix. tests/security/test_image_scan_register.py holds both passes to this.
+      - name: Register pass (unfixed HIGH/CRITICAL not accepted in .trivyignore.yaml; warns, never fails)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: "${{ env.IMAGE }}:scan"
+          exit-code: "0"
+          severity: "HIGH,CRITICAL"
+          ignore-unfixed: false
+          trivyignores: .trivyignore.yaml
+          format: json
+          output: "${{ runner.temp }}/trivy-register.json"
+          skip-setup-trivy: true
+      - name: Register pass report (a warning per id and a table in the summary)
+        env: { REPORT: "${{ runner.temp }}/trivy-register.json" }
+        run: python scripts/image_scan_register.py "$REPORT"
       - name: Publishing is enabled (repository variables DOCKERHUB_ENABLED and DOCKERHUB_CONNECTION)
         id: gate
         env: { ENABLED: "${{ vars.DOCKERHUB_ENABLED }}", CONNECTION: "${{ vars.DOCKERHUB_CONNECTION }}" }

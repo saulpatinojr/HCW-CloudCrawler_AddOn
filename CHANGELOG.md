@@ -13,6 +13,16 @@ once, merge one before rebasing the next.
 
 ### Added
 
+- **A list of accepted image risks, and a second scan that reads it.** The image scan in `publish-images.yml` only
+  ever looked at problems that already have a fix, so the Debian base image's unfixed HIGH and CRITICAL problems were
+  never shown anywhere. The scan now runs twice with the same pinned scanner. The first pass is unchanged: a fixable
+  HIGH or CRITICAL problem still fails the run. The second pass also looks at the unfixed ones and compares them with a
+  new file, `.trivyignore.yaml` (the accepted-risk register: each entry gives the problem's id, a reason someone else
+  can check, the owner and a date by which it must be looked at again, at most 180 days ahead). Anything not in the
+  file shows up as a warning and as a row in the run's summary; it never fails the run. The file starts with the 14
+  problems the image has today, each reason re-checked against this image rather than copied. The first pass does not
+  read the file, so nothing in it can hide a problem that has a fix. `tests/security/test_image_scan_register.py`
+  checks the file's rules and both passes; `scripts/image_scan_register.py` writes the warnings and the table.
 - **The documents the three sibling add-ons already had.** `AGENTS.md` (where a coding agent starts),
   `docs/README.md` (an index of every document), `docs/demo/user-guide.md` (for a visitor: what to upload, how to
   read the four verdicts, how to take the report away and delete the result), `docs/demo/output-bundle.md` (the three

@@ -757,3 +757,26 @@ Toolchain: Linux cloud session, no Docker daemon; uv 0.13.17 with uv-managed CPy
 | The locale command on this session's own shell | yes | exit 1 (no such locale), the answer a good image gives |
 | `git diff --check` | yes | clean |
 | The checks against the built image | **no**, CI only | no Docker daemon here; the `image` job builds the image on this pull request and runs them |
+
+## Run 2026-12-18 (an accepted-risk register for the image scan)
+
+The image scan in `publish-images.yml` now runs twice with the same pinned scanner. The first pass, the gate, is
+unchanged: a HIGH or CRITICAL problem that has a fix fails the run, and it reads no list of accepted risks. The second
+pass, the register pass, also looks at problems with no fix yet, leaves out the ones listed in the new
+`.trivyignore.yaml` (each with a reason, an owner and a date to look again), and turns the rest into warnings and a
+table in the run's summary without failing the run. The model is the one the upstream App already uses. Toolchain:
+Linux cloud session, no Docker daemon; uv 0.13.17 with uv-managed CPython 3.15.3; Trivy 0.69.3 (the workflow's
+pinned action installs its own default, 0.70.0).
+
+| Check | Executed here | Result |
+| --- | --- | --- |
+| `uv sync --all-packages` | yes | installed |
+| `uv run ruff check . && uv run ruff format --check .` | yes | `All checks passed!`, `87 files already formatted` |
+| `uv run pytest -q --cov=src --cov-fail-under=85` | yes | 1891 passed; coverage 97.59 percent |
+| The new test bites | yes, by breaking one thing at a time and restoring it | `tests/security/test_image_scan_register.py` failed for an expired entry, an entry more than 180 days ahead, a wrong owner, a duplicate id, the gate seeing unfixed problems, the register fed to the gate, the register pass able to fail the run, and the register pass installing its own scanner; it passed with the files restored |
+| The 14 reasons hold for this image | yes, against `hybridcloudworks/img-cc-lab-addon:v0.3.4` read from its layers (no Docker), and the code on `main` | infocmp, nsenter and mount present; homectl, systemd-homed, getfacl, setfacl, sqlite3, dpkg-source and any Archive::Tar absent; `/etc/fstab` has no entries; the only compiled locale is `C.utf8`; no Python module links libacl; importing the 44 lab and engine modules (engine 0.2.0) loaded neither sqlite3 nor libsqlite3 nor libacl. All 14 were kept |
+| Trivy reads the register as intended | yes, Trivy 0.69.3 on the image's files | with `--ignorefile .trivyignore.yaml` no HIGH/CRITICAL problem is left; without the flag, from a folder holding the file, all 14 still show (Trivy does not pick the file up by itself, so the gate cannot read it); the gate's settings find nothing fixable |
+| `scripts/image_scan_register.py` on real reports | yes | "Nothing to decide" with the register; 14 warnings without it |
+| actionlint, zizmor (`--offline`), yamllint on `.trivyignore.yaml` | yes | no findings |
+| `git diff --check` | yes | clean |
+| Both passes on a real runner | **no**, CI only | the next manual run of `publish-images.yml` (a dry run that never pushes) shows them |
