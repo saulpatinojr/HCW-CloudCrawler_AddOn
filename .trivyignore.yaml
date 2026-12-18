@@ -1,0 +1,180 @@
+# Accepted risk for the lab image scan. The register pass of .github/workflows/publish-images.yml reads this file with
+# Trivy's --ignorefile. The gate pass before it does NOT read it: a HIGH or CRITICAL finding that has a fix available
+# always fails the run, whatever this file says.
+#
+# What an entry is: a vulnerability in the Debian base image that the owner has looked at and chosen to live with for
+# now. Every entry needs all four of these, and tests/security/test_image_scan_register.py fails when one is missing:
+#   id          the vulnerability id (CVE-... or GHSA-...)
+#   statement   the reason: why it does not put this lab image at risk, written so a stranger can check it
+#   owner       the GitHub user who answers for the decision
+#   expired_at  the date the decision stops holding (YYYY-MM-DD, at most 180 days ahead); Trivy stops hiding the
+#               finding on that date, and the same test fails on every pull request until someone re-reads the entry
+#
+# How to renew or remove an entry: run publish-images.yml by hand (a dry run; it never pushes) and read the register
+# pass in its summary. If a fixed package exists now, delete the entry and rebuild the image. If not, check that the
+# statement is still true, move expired_at forward (never more than 180 days) and say so in the pull request. Do not add
+# an entry only to quiet a warning: the reason must be one you could defend to a reviewer.
+#
+# Where the entries come from: the same 14 ids, with the same dates, are decided in the upstream App's register
+# (saulpatinojr/HCW-CloudCrawler_App, .trivyignore.yaml). Each statement below was re-checked against THIS image on
+# 2026-12-18: hybridcloudworks/img-cc-lab-addon:v0.3.4 (digest sha256:cd691659a0be...), Debian 13.8, Python 3.15.3,
+# scanned with Trivy 0.69.3: 0 fixable HIGH/CRITICAL findings and exactly these 14 unfixed ids (Trivy status
+# "affected", and "fix_deferred" for CVE-2026-9538). The image's files were read from its layers (no Docker), and the
+# Python checks were run in this repository's environment with the engine on main (cloud-crawler-core 0.2.0).
+# What this image is: infrastructure/docker/Dockerfile installs no Debian package of its own (it only runs apt-get
+# upgrade on the python base), and the container runs one Python process, python -m cloud_crawler_lab, as uid 10001
+# (the Dockerfile's USER line). LANG=C.UTF-8 comes from the python base image's environment (its config's Env, read
+# from the registry on 2026-12-18); the Dockerfile does not set it.
+# How it is run: every capability dropped (cap_drop ALL) and no-new-privileges, which stops a setuid program from
+# gaining any privilege. The image itself sets neither; they are set where the container is started:
+# docker-compose.yml (lines 22-25) here, and the website's lab-host role
+# (saulpatinojr/HCW-HybridCloudWorks, lab-host/ansible/roles/addons/tasks/main.yml, cap_drop ALL and
+# no-new-privileges:true on the add-on container). The publish check runs the image the same way.
+# Setuid and setgid files in the image (from its layers on 2026-12-18, all from the Debian base): setuid root
+# (-rwsr-xr-x 0/0) /usr/bin/mount, umount, su, passwd, chfn, chsh, gpasswd and newgrp; setgid shadow (-rwxr-sr-x
+# 0/42) /usr/bin/chage, expiry and /usr/sbin/unix_chkpwd; /var/mail is a setgid mail directory. nsenter is not setuid
+# (-rwxr-xr-x 0/0).
+#
+# Status: the reasons follow the owner's accepted register in saulpatinojr/HCW-CloudCrawler_App (.trivyignore.yaml
+# there) and were re-checked for this image. The owner can reject any entry by removing it.
+vulnerabilities:
+  - id: CVE-2025-69720
+    statement: >-
+      ncurses (libncursesw6, libtinfo6, ncurses-base, ncurses-bin 6.5+20250216-2). The stack overflow is in the infocmp
+      command-line tool. infocmp is installed (/usr/bin/infocmp, from the python base image) but nothing in the lab
+      edition runs it: the container runs one Python process as uid 10001, and src/ starts no other program. An attacker
+      would first need to run commands inside the container. Trivy reports no fixed version.
+    owner: saulpatinojr
+    expired_at: 2027-01-23
+  - id: CVE-2026-16742
+    statement: >-
+      systemd (libsystemd0, libudev1 257.13-1~deb13u1). The flaw is in systemd-homed. Only the two client libraries are
+      installed; systemd-homed and homectl are absent from the image (checked in its layers on 2026-12-18), and a
+      container has no homed-managed users. Trivy reports no fixed version.
+    owner: saulpatinojr
+    expired_at: 2027-01-23
+  - id: CVE-2026-54369
+    statement: >-
+      acl (libacl1 2.3.2-2+b1). The symlink flaw needs a privileged program to call the libacl path functions on a path
+      an attacker controls. getfacl and setfacl are absent, no Python module in the image links libacl (only the base
+      image's cp, mv, sed, tar, install, useradd and usermod do, and the application runs none of them), importing every
+      lab and engine module did not load it, and the container has no privileged process (uid 10001). Trivy reports no
+      fixed version.
+    owner: saulpatinojr
+    expired_at: 2027-01-23
+  - id: CVE-2026-76642
+    statement: >-
+      util-linux 2.41.5-0+deb13u1 (bsdutils, libblkid1, liblastlog2-2, libmount1, libsmartcols1, libuuid1, login, mount,
+      util-linux). The flaw is in mount(8) running post-mount hooks after a failed helper. /usr/bin/mount is setuid
+      root in this image (as Debian ships it), but the container runs with no-new-privileges, so the setuid bit gives
+      no privilege, and with every capability dropped, so it has no CAP_SYS_ADMIN for the mount system call; both are
+      set where it is started (docker-compose.yml lines 22-25 and the website's lab-host addons role), not by the image.
+      It also needs a person already running commands inside the container as uid 10001. The application never runs
+      mount. Trivy reports no fixed version.
+    owner: saulpatinojr
+    expired_at: 2027-01-23
+  - id: CVE-2026-78408
+    statement: >-
+      util-linux 2.41.5-0+deb13u1 (same packages as CVE-2026-76642). The flaw is in nsenter --join-cgroup. nsenter is
+      installed but not setuid (-rwxr-xr-x in the image's layers), and it needs CAP_SYS_ADMIN, which the container does
+      not have: it runs as uid 10001 with every capability dropped (docker-compose.yml lines 22-25 and the website's
+      lab-host addons role; the image itself does not drop them). It also needs a person already running commands
+      inside the container; the application never runs nsenter. Trivy reports no fixed version.
+    owner: saulpatinojr
+    expired_at: 2027-01-23
+  - id: CVE-2026-78409
+    statement: >-
+      util-linux 2.41.5-0+deb13u1 (same packages as CVE-2026-76642). The flaw is in the X-mount.subdir option of a
+      mount that a non-root user is allowed to make through an /etc/fstab entry. /usr/bin/mount is setuid root in this
+      image, but the container runs as uid 10001 with no-new-privileges, so the setuid bit gives no privilege, and with
+      every capability dropped, so there is no CAP_SYS_ADMIN for the mount system call; both are set where it is
+      started (docker-compose.yml lines 22-25 and the website's lab-host addons role), not by the image. The image's
+      /etc/fstab is also 37 bytes, only the comment "UNCONFIGURED FSTAB FOR BASE SYSTEM" with no entries (read from its
+      layers on 2026-12-18). The application never runs mount. Trivy reports no fixed version.
+    owner: saulpatinojr
+    expired_at: 2027-01-23
+  - id: CVE-2026-78410
+    statement: >-
+      util-linux 2.41.5-0+deb13u1 (same packages as CVE-2026-76642). The flaw is in restricted bind mounts, which a
+      non-root user can make only through an /etc/fstab entry. /usr/bin/mount is setuid root in this image, but the
+      container runs as uid 10001 with no-new-privileges, so the setuid bit gives no privilege, and with every
+      capability dropped, so there is no CAP_SYS_ADMIN for the mount system call; both are set where it is started
+      (docker-compose.yml lines 22-25 and the website's lab-host addons role), not by the image. The image's /etc/fstab
+      also has no entries (read from its layers on 2026-12-18). The application never runs mount. Trivy reports no
+      fixed version.
+    owner: saulpatinojr
+    expired_at: 2027-01-23
+  - id: CVE-2026-9538
+    statement: >-
+      perl-base 5.40.1-6+deb13u1 (Trivy status fix_deferred: Debian has chosen not to fix it yet). The flaw is in the
+      Perl module Archive::Tar. No Archive/Tar file exists anywhere in the image (searched its layers on 2026-12-18),
+      and nothing in the lab edition runs Perl, so the finding names a package that does not ship the vulnerable code.
+    owner: saulpatinojr
+    expired_at: 2027-01-23
+  - id: CVE-2026-119373
+    statement: >-
+      sqlite3 (libsqlite3-0 3.46.1-7+deb13u2). Exploiting it needs a program that feeds SQLite a crafted FTS5 (full-text
+      search) table with negative rowids and a prefix MATCH query. Nothing in the lab edition uses SQLite: no code in
+      src/ or in the engine (cloud-crawler-core 0.2.0) mentions it, and importing every lab and engine module (44) on
+      Python 3.15.3 loaded neither Python's sqlite3 module nor libsqlite3. The library comes with the python base image,
+      whose own _sqlite3 module and liblastlog2 (used by lslogins) link it; the application imports neither and never
+      runs lslogins. The container runs one Python process as uid 10001. Trivy reports no fixed version.
+    owner: saulpatinojr
+    expired_at: 2027-01-15
+  - id: CVE-2026-119374
+    statement: >-
+      sqlite3 (libsqlite3-0 3.46.1-7+deb13u2). Exploiting it needs a program that feeds SQLite an attacker-supplied
+      database file with a corrupted FTS5 index and then deletes rows from that index while FTS5's secure-delete option
+      is turned on. Nothing in the lab edition uses SQLite: no code in src/ or in the engine (cloud-crawler-core 0.2.0)
+      mentions it, and importing every lab and engine module (44) on Python 3.15.3 loaded neither Python's sqlite3
+      module nor libsqlite3. The library comes with the python base image, whose own _sqlite3 module and liblastlog2
+      (used by lslogins) link it; the application imports neither and never runs lslogins. The container runs one Python
+      process as uid 10001. Trivy reports no fixed version.
+    owner: saulpatinojr
+    expired_at: 2027-01-15
+  - id: CVE-2026-119379
+    statement: >-
+      sqlite3 (libsqlite3-0 3.46.1-7+deb13u2). Exploiting it needs a program that feeds SQLite an attacker-supplied
+      changeset applied through the session extension. Nothing in the lab edition uses SQLite: no code in src/ or in the
+      engine (cloud-crawler-core 0.2.0) mentions it, and importing every lab and engine module (44) on Python 3.15.3
+      loaded neither Python's sqlite3 module nor libsqlite3. The library comes with the python base image, whose own
+      _sqlite3 module and liblastlog2 (used by lslogins) link it; the application imports neither and never runs
+      lslogins. The container runs one Python process as uid 10001. Trivy reports no fixed version.
+    owner: saulpatinojr
+    expired_at: 2027-01-15
+  - id: CVE-2026-119586
+    statement: >-
+      sqlite3 (libsqlite3-0 3.46.1-7+deb13u2). The command injection is in the sqlite3 command-line shell's .recover
+      command, which writes out dot-commands planted in a crafted database. That shell comes with the sqlite3 package,
+      which is not installed in this image (no sqlite3 program in its layers on 2026-12-18); only the library is, and it
+      cannot be removed because the essential util-linux package needs it through liblastlog2-2. Nothing in the lab
+      edition uses SQLite, and the container runs one Python process as uid 10001. The boundary step of
+      publish-images.yml and the image job of ci.yml fail if a sqlite3 program is ever present. Trivy reports no fixed
+      version.
+    owner: saulpatinojr
+    expired_at: 2027-01-15
+  - id: CVE-2026-91094
+    statement: >-
+      dpkg (dpkg 1.22.22). The directory traversal is in dpkg-source, when it unpacks a Debian 3.0 (quilt) source
+      package. dpkg-source belongs to the dpkg-dev package, which is not installed in this image (no dpkg-source in its
+      layers on 2026-12-18), and nothing in the lab edition unpacks source packages: the container runs one Python
+      process as uid 10001. dpkg itself stays: it is an essential package and the package database the image scan reads.
+      The boundary step of publish-images.yml and the image job of ci.yml fail if dpkg-source is ever present. Trivy
+      reports no fixed version.
+    owner: saulpatinojr
+    expired_at: 2027-01-23
+  - id: CVE-2026-146838
+    statement: >-
+      glibc (libc6, libc-bin 2.41-12+deb13u6). The buffer overflow needs a program to call wcrtomb or wcsrtombs while
+      the active LC_CTYPE locale uses the CP1255 (or CP1258) character set; MB_CUR_MAX comes from that locale. Of
+      glibc's locales only yi_US uses CP1255 and none uses CP1258. The CP1255 and CP1258 converter modules (gconv) are
+      in libc6, but iconv is given the output buffer's size and does not size it by MB_CUR_MAX, and Python's own cp1255
+      codec does not use glibc. The image's only compiled locale is C.utf8 (read from /usr/lib/locale on 2026-12-18),
+      and LANG=C.UTF-8 comes from the python base image's environment. The only setlocale call is CPython's own
+      setlocale(LC_CTYPE, "") at startup, which picks C.UTF-8 from that LANG and is harmless with no CP1255 or CP1258
+      locale present; nothing in src/ or the engine calls setlocale or sets LOCPATH. The container runs one Python
+      process as uid 10001. The C library cannot be removed. The boundary step of publish-images.yml and the
+      image job of ci.yml fail if a yi_US, CP1255 or CP1258 locale is present or named, or if locale -a cannot run.
+      Trivy reports no fixed version.
+    owner: saulpatinojr
+    expired_at: 2027-01-23

@@ -13,6 +13,19 @@ once, merge one before rebasing the next.
 
 ### Added
 
+- **A list of accepted image risks, and a second scan that reads it.** The image scan in `publish-images.yml` only
+  ever looked at problems that already have a fix, so the Debian base image's unfixed HIGH and CRITICAL problems were
+  never shown anywhere. The scan now runs twice with the same pinned scanner. The first pass is unchanged: a fixable
+  HIGH or CRITICAL problem still fails the run. The second pass also looks at the unfixed ones and compares them with a
+  new file, `.trivyignore.yaml` (the accepted-risk register: each entry gives the problem's id, a reason someone else
+  can check, the owner and a date by which it must be looked at again, at most 180 days ahead). Anything not in the
+  file shows up as a warning and as a row in the run's summary. The second pass does not fail the run; if it breaks,
+  the report shows a warning (it reuses the scanner and the vulnerability database the first pass just fetched, and a
+  report it cannot read, or cannot write to the summary, becomes a warning rather than "nothing to decide"). The file
+  starts with the 14 problems the image has today, each reason re-checked against this image rather than copied. The
+  first pass does not read the file, so nothing in it can hide a problem that has a fix.
+  `tests/security/test_image_scan_register.py` checks the file's rules and both passes;
+  `scripts/image_scan_register.py` writes the warnings and the table.
 - **The documents the three sibling add-ons already had.** `AGENTS.md` (where a coding agent starts),
   `docs/README.md` (an index of every document), `docs/demo/user-guide.md` (for a visitor: what to upload, how to
   read the four verdicts, how to take the report away and delete the result), `docs/demo/output-bundle.md` (the three
@@ -29,6 +42,10 @@ once, merge one before rebasing the next.
 
 ### Fixed
 
+- **The locale check also looks for CP1258 in the language settings.** The image checks in `ci.yml` and
+  `publish-images.yml` already refused a compiled CP1258 locale, but the part that reads `LANG`, `LC_ALL` and
+  `LC_CTYPE` only looked for yi_US and CP1255. It now names CP1258 too, and
+  `tests/security/test_publish_images_release_guard.py` requires it in both workflows.
 - **The "not an audit" line no longer speaks of a bundle.** The line at the top of every result read "Not an audit.
   See NOT-AN-AUDIT.md in this bundle for what the verdicts do and do not mean." This tool has no bundle to download:
   a result carries three separate report files (`report.md`, `report.json` and `NOT-AN-AUDIT.md`), each fetched by

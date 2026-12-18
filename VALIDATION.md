@@ -757,3 +757,51 @@ Toolchain: Linux cloud session, no Docker daemon; uv 0.13.17 with uv-managed CPy
 | The locale command on this session's own shell | yes | exit 1 (no such locale), the answer a good image gives |
 | `git diff --check` | yes | clean |
 | The checks against the built image | **no**, CI only | no Docker daemon here; the `image` job builds the image on this pull request and runs them |
+
+## Run 2026-12-18 (an accepted-risk register for the image scan)
+
+The image scan in `publish-images.yml` now runs twice with the same pinned scanner. The first pass, the gate, is
+unchanged: a HIGH or CRITICAL problem that has a fix fails the run, and it reads no list of accepted risks. The second
+pass, the register pass, also looks at problems with no fix yet, leaves out the ones listed in the new
+`.trivyignore.yaml` (each with a reason, an owner and a date to look again), and turns the rest into warnings and a
+table in the run's summary without failing the run. The model is the one the upstream App already uses. Toolchain:
+Linux cloud session, no Docker daemon; uv 0.13.17 with uv-managed CPython 3.15.3; Trivy 0.69.3 (the workflow's
+pinned action installs its own default, 0.70.0).
+
+| Check | Executed here | Result |
+| --- | --- | --- |
+| `uv sync --all-packages` | yes | installed |
+| `uv run ruff check . && uv run ruff format --check .` | yes | `All checks passed!`, `87 files already formatted` |
+| `uv run pytest -q --cov=src --cov-fail-under=85` | yes | 1891 passed; coverage 97.59 percent |
+| The new test bites | yes, by breaking one thing at a time and restoring it | `tests/security/test_image_scan_register.py` failed for an expired entry, an entry more than 180 days ahead, a wrong owner, a duplicate id, the gate seeing unfixed problems, the register fed to the gate, the register pass able to fail the run, and the register pass installing its own scanner; it passed with the files restored |
+| The 14 reasons hold for this image | yes, against `hybridcloudworks/img-cc-lab-addon:v0.3.4` read from its layers (no Docker), and the code on `main` | infocmp, nsenter and mount present; homectl, systemd-homed, getfacl, setfacl, sqlite3, dpkg-source and any Archive::Tar absent; `/etc/fstab` has no entries; the only compiled locale is `C.utf8`; no Python module links libacl; importing the 44 lab and engine modules (engine 0.2.0) loaded neither sqlite3 nor libsqlite3 nor libacl. All 14 were kept |
+| Trivy reads the register as intended | yes, Trivy 0.69.3 on the image's files | with `--ignorefile .trivyignore.yaml` no HIGH/CRITICAL problem is left; without the flag, from a folder holding the file, all 14 still show (Trivy does not pick the file up by itself, so the gate cannot read it); the gate's settings find nothing fixable |
+| `scripts/image_scan_register.py` on real reports | yes | "Nothing to decide" with the register; 14 warnings without it |
+| actionlint, zizmor (`--offline`), yamllint on `.trivyignore.yaml` | yes | no findings |
+| `git diff --check` | yes | clean |
+| Both passes on a real runner | **no**, CI only | the next manual run of `publish-images.yml` (a dry run that never pushes) shows them |
+
+## Run 2026-12-18 (review fixes to the image scan register)
+
+Review findings on the register change above, fixed in a second commit. The register pass now sets `cache: "false"`,
+`TRIVY_SKIP_DB_UPDATE` and `TRIVY_SKIP_JAVA_DB_UPDATE` (so it reuses the database the gate fetched instead of restoring
+or downloading it again) and `continue-on-error: true`; the report step runs with `if: always()`; the gate keeps
+neither. The report script exits 0 on every input and is never silent: odd report shapes, a report with neither
+`Results` nor `SchemaVersion`, and a step summary that cannot be written each become one warning. The wording "never
+fails" became "does not fail the run; if it breaks, the report shows a warning". The locale guard's `case` pattern now
+names CP1258 in both workflows. Toolchain: Linux cloud session, no Docker daemon; uv 0.13.17 with uv-managed CPython
+3.15.3.
+
+| Check | Executed here | Result |
+| --- | --- | --- |
+| `uv sync --all-packages` | yes | installed |
+| `uv run ruff check . && uv run ruff format --check .` | yes | `All checks passed!`, `87 files already formatted` |
+| `uv run pytest -q --cov=src --cov-fail-under=85` | yes | 1916 passed; coverage 97.59 percent |
+| The new workflow tests bite | yes, one change at a time, then restored | red when `cache: "false"`, either `TRIVY_SKIP_*` setting or `continue-on-error` was removed from the register pass, when the report step's `if:` was not `always()`, when the gate got `continue-on-error` or an `if:`, when a pass set `cache-dir`, when a `TRIVY_` key was put in the workflow or job `env`, when a root `trivy.yml` existed, and when CP1258 was taken out of either workflow's `case` pattern; green restored |
+| The new script tests bite | yes | the previous script fails 14 of them (odd shapes, a report with no `Results` or `SchemaVersion`, an unwritable summary, the table-cell escapes); the new one passes all |
+| Setuid and setgid files in the image | yes, `hybridcloudworks/img-cc-lab-addon:v0.3.4` (index `sha256:cd691659a0be...`, amd64 manifest `sha256:ae0312d5aed5...`) read from its ten layers with `tar -tvzf` only, whiteouts applied, no Docker, nothing extracted or run | setuid root `-rwsr-xr-x 0/0`: mount, umount, su, passwd, chfn, chsh, gpasswd, newgrp (all `/usr/bin`); setgid `-rwxr-sr-x 0/42`: chage, expiry, `/usr/sbin/unix_chkpwd`; `/var/mail` `drwxrwsr-x 0/8`; nsenter `-rwxr-xr-x 0/0`, not setuid; `/etc/fstab` 37 bytes |
+| `LANG=C.UTF-8` source | yes, the image config's `Env` from the registry | set by the python base image (`ENV LANG=C.UTF-8` in its history), not by the Dockerfile |
+| The mount(8) man page | **no** | the page could not be fetched in this session, so no register entry rests on its wording; the util-linux entries rest on `cap_drop: ALL` and `no-new-privileges` where the container is started (`docker-compose.yml` lines 22-25 and the website's lab-host addons role), on uid 10001 and on the empty `/etc/fstab` |
+| actionlint, zizmor (`--offline`) | yes | no findings |
+| yamllint on `.trivyignore.yaml` | yes | no findings (the workflow's 30 long-line and brace findings are the same before and after this change) |
+| Both passes on a real runner | **no**, CI only | the next manual run of `publish-images.yml` (a dry run that never pushes) shows them |

@@ -275,7 +275,16 @@ WORKFLOWS = ROOT / ".github" / "workflows"
 # Steps that use the runner's own interpreter on purpose, each with its reason, keyed by
 # "file > job > step name > runtime". Keyed by step, not job, so a new step in the same job is still checked. A new
 # entry needs a reason a reviewer can check, and a comment above the step in the workflow saying the same.
-RUNNER_DEFAULT_ALLOWED: dict[str, str] = {}
+RUNNER_DEFAULT_ALLOWED: dict[str, str] = {
+    (
+        "publish-images.yml > build-scan-publish > "
+        "Register pass report (a warning per id and a table in the summary) > python"
+    ): (
+        "runs with if: always() so a broken register pass is still reported; actions/setup-python runs earlier in the "
+        "same job, so it was skipped only if the job had already failed before it, and then the script (standard "
+        "library only, any Python 3) runs on the runner's Python just to turn the missing report into a warning"
+    ),
+}
 
 # Steps that start a runtime through a script they run, which the command check cannot see in the `run:` text. Each
 # counts as running that runtime, so its set-up step must come first. Same keys, each with a reason.

@@ -154,7 +154,7 @@ jobs:
             echo '::error::dpkg-source is present in the image (CVE-2026-91094 relies on its absence)'; exit 1
           fi
           # CVE-2026-146838 (glibc) needs a yi_US or CP1255/CP1258 locale; this also fails if locale -a cannot run.
-          if docker run --rm --entrypoint sh addon:ci -c 'l=$(locale -a) || exit 0; printf "%s\n" "$l" | grep -qiE "yi_us|cp125[58]" && exit 0; case "${LANG:-}${LC_ALL:-}${LC_CTYPE:-}" in *yi_US*|*[Cc][Pp]1255*) exit 0;; esac; exit 1'; then
+          if docker run --rm --entrypoint sh addon:ci -c 'l=$(locale -a) || exit 0; printf "%s\n" "$l" | grep -qiE "yi_us|cp125[58]" && exit 0; case "${LANG:-}${LC_ALL:-}${LC_CTYPE:-}" in *yi_US*|*[Cc][Pp]1255*|*[Cc][Pp]1258*) exit 0;; esac; exit 1'; then
             echo '::error::the image has a yi_US, CP1255 or CP1258 locale, or locale -a could not run (CVE-2026-146838 relies on their absence)'; exit 1
           fi
           # The hardened run, as the lab host runs it (read-only with no writable path at all, no capability, the same
