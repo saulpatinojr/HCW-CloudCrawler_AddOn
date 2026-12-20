@@ -94,6 +94,15 @@ once, merge one before rebasing the next.
 
 ### Changed
 
+- **Links to the App's decision records point at the HCW documentation site.** On 2026-12-20 the App moved its guide
+  pages and decision records out of its `docs/` folder to
+  [docs.hybridcloudworks.com/apps/cloud-crawler](https://docs.hybridcloudworks.com/apps/cloud-crawler/) (owner
+  decision: the App repositories keep no wiki and no `docs/` folder). The four links in `docs/whats-new-upstream.md`
+  that pointed at `HCW-CloudCrawler_App/blob/main/docs/adr/...` would have led to deleted files; they now point at
+  the site, `CLAUDE.md` says where the App's records are (0001 to 0008 so far), and `docs/whats-new-upstream.md` has
+  an entry for the move. Nothing in the engine or this edition changed. This repository's own `docs/` folder is not
+  part of that move.
+
 - **The owner's release lines in the runbook now check before they tag.** In `docs/operations/runbook.md` ("Releasing
   a version"), the dry-run line waits until a new manual run on `main` has finished and prints it. The tag line no
   longer has placeholders. It refuses with `STOP` unless the newest manual run of `publish-images.yml` on `main` is
