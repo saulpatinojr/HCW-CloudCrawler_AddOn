@@ -31,6 +31,19 @@ host); nothing under `packages/` had changed since commit `4ba5add`.
 
 ## What changed
 
+### 2026-12-20: the App's documentation moved to the HCW documentation site (nothing changes here)
+
+- **Where to read the App now.** The owner decided on 2026-12-20 that the App repositories keep no wiki and no
+  `docs/` folder. The App's guide pages (configuration, troubleshooting, known limitations, Deploy to Azure and the
+  rest) and its decision records 0001 to 0008 moved to
+  [docs.hybridcloudworks.com/apps/cloud-crawler](https://docs.hybridcloudworks.com/apps/cloud-crawler/), written in
+  the website repository's `docs/apps/cloud-crawler/` folder. A link to `HCW-CloudCrawler_App/blob/main/docs/...` now
+  points at a deleted file: use the site instead. The links in this file and in `CLAUDE.md` were updated.
+- **New App decision records are written on the site** (the App's next number is 0009), and the App's own GitHub
+  Pages build was retired. The App gained `scripts/check-docs-governance.py`, which refuses a `docs/` folder there.
+- **Nothing reaches this edition.** The engine, its release files and `core-update.yml` are untouched; there is
+  nothing to run here. This repository's own `docs/` folder was not moved by that change.
+
 ### 2026-12-18: `v0.2.0` adopted (pull request 138)
 
 - The App published `v0.2.0` at 11:43 UTC from commit `cd47d78`
@@ -61,7 +74,7 @@ host); nothing under `packages/` had changed since commit `4ba5add`.
 - **A second workflow now runs on the App's release tags.** From the first release after `v0.1.1`, a version tag in
   the App also starts `publish-images.yml`, which publishes the App's own appliance image once the owner switches
   it on (App pull request [125](https://github.com/saulpatinojr/HCW-CloudCrawler_App/pull/125), following App
-  ADR [0008](https://github.com/saulpatinojr/HCW-CloudCrawler_App/blob/main/docs/adr/0008-hosted-run-on-container-apps-with-azure-mcp-over-http.md)).
+  ADR [0008](https://docs.hybridcloudworks.com/apps/cloud-crawler/decisions/0008-hosted-run-on-container-apps-with-azure-mcp-over-http/)).
   It has no write access to the repository and never touches the GitHub Release.
 - **Nothing changes for this edition.** The engine wheel, its URL, its sha256, the release's files and the App's
   `publish-core.yml` are untouched, and nothing under the App's `packages/` changed. `core-update.yml` needs no
@@ -510,10 +523,13 @@ updated by hand. Runbook: "Keeping Dependabot's Python updates working" in `docs
 
 ## Upstream decisions you can cite (not copied here)
 
-The App has published three decisions: [0001](https://github.com/saulpatinojr/HCW-CloudCrawler_App/blob/main/docs/adr/0001-pin-azure-mcp-server-3-0-0.md)
-(Azure MCP Server pinned to 3.0.0), [0002](https://github.com/saulpatinojr/HCW-CloudCrawler_App/blob/main/docs/adr/0002-engine-moves-downstream-unchanged.md)
-(the engine moves downstream unchanged) and [0003](https://github.com/saulpatinojr/HCW-CloudCrawler_App/blob/main/docs/adr/0003-the-addon-never-calls-azure.md)
-(only the App and the website call Azure MCP). This repository's own decisions are in `docs/adr/`.
+The App's decision records are on the HCW documentation site, in its
+[decision log](https://docs.hybridcloudworks.com/apps/cloud-crawler/decision-log/) (eight so far, 0001 to 0008). The three
+that bind this repository most directly are [0001](https://docs.hybridcloudworks.com/apps/cloud-crawler/decisions/0001-pin-azure-mcp-server-3-0-0/)
+(Azure MCP Server pinned to 3.0.0), [0002](https://docs.hybridcloudworks.com/apps/cloud-crawler/decisions/0002-engine-moves-downstream-unchanged/)
+(the engine moves downstream unchanged) and [0003](https://docs.hybridcloudworks.com/apps/cloud-crawler/decisions/0003-the-addon-never-calls-azure/)
+(only the App and the website call Azure MCP); [0008](https://docs.hybridcloudworks.com/apps/cloud-crawler/decisions/0008-hosted-run-on-container-apps-with-azure-mcp-over-http/)
+(the App's hosted run) changes nothing here. This repository's own decisions are in `docs/adr/`.
 
 ## Open upstream decisions that affect this repository
 
