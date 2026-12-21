@@ -51,9 +51,10 @@ tool changes go upstream first; this repository owns the lab application, its bo
 
 Markdown lives only in `README.md`, `CHANGELOG.md`, `VALIDATION.md`, `UPSTREAM.md`, `INTEGRATION.md`, `CONTRIBUTING.md`,
 `CODE_OF_CONDUCT.md`, this `CLAUDE.md`, `AGENTS.md`, the files GitHub reads from `.github/` (`SECURITY.md`, the pull
-request template, `copilot-instructions.md`, the issue forms), the authoring templates in `.github/templates/`, the
-short READMEs of `infrastructure/` and `samples/`. `INTEGRATION.md` (the website integration guide) stays here
-because `guide-drift.yml` hands it to the website's check, which compares its pasted catalogue row with the website. `scripts/check-docs-governance.py` enforces this,
+request template, `copilot-instructions.md`, the issue forms), the authoring templates in `.github/templates/`, and
+the short READMEs of `infrastructure/` and `samples/`. `INTEGRATION.md` (the website integration guide) stays here
+because `guide-drift.yml` hands it to the website's check, which compares its pasted catalogue row with the website.
+`scripts/check-docs-governance.py` enforces this,
 refuses a `docs/` or `wiki/` folder, and checks that every relative link in those files resolves;
 `tests/unit/test_docs_governance.py` runs it in the `test` job. Everything else (the user guide, the API, the deployment
 pages, the runbook, the threat model, the website routes and the decision records) goes on the HCW
