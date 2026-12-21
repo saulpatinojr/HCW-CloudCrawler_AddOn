@@ -94,6 +94,9 @@ once, merge one before rebasing the next.
 
 ### Changed
 
+- **The engine is the App's `v0.2.0` release** (`core-update` pull request 138, recorded here after the fact). The
+  pin in `pyproject.toml` and the hash in `uv.lock` moved from `v0.1.1`; `UPSTREAM.md` has what the release changed.
+
 - **The README opens with a banner and a visual overview.** A new SVG banner, `.github/assets/banner.svg` (the Cloud
   Crawler amber with a "Lab edition" pill), sits above status badges for the `ci`, `security` and `CodeQL` workflows.
   The README now says why a lab edition exists and how it differs from the App, shows the upload flow as a Mermaid
