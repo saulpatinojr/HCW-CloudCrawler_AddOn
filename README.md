@@ -32,7 +32,7 @@ The engine is not written here. It is
 seeded and versioned in the upstream App repository and adopted here
 **unchanged** when the App releases (ADR 0002 in the App and ADR 0001 here; the update
 workflow in `.github/workflows/core-update.yml` opens the bump pull request).
-The engine is adopted at the App's release `v0.1.1` (the wheel's URL is pinned in
+The engine is adopted at the App's release `v0.2.0` (the wheel's URL is pinned in
 `pyproject.toml` and its sha256 is recorded in `uv.lock`); what has changed upstream, and what the
 first adoption involved, is in
 [`UPSTREAM.md`](UPSTREAM.md).
