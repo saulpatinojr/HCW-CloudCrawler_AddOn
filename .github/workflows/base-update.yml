@@ -8,8 +8,8 @@
 # differ, opens ONE pull request that moves versions.env and every external FROM together. The move is automatic; a person
 # still reviews and merges the pull request. scripts/follow_website_base.py does the editing and
 # tests/unit/test_follow_website_base.py covers it. Run it by hand with: gh workflow run base-update.yml --ref main
-# What to do when it is red, and how to prove it after a change: docs/operations/runbook.md, "Keeping the base image on the
-# website's pin".
+# What to do when it is red, and how to prove it after a change: the operations runbook, "Keeping the base image on the
+# website's pin", https://docs.hybridcloudworks.com/addons/cloud-crawler/runbook/
 #
 # Two jobs. `plan` holds no credential: it reads the website's file at one recorded commit (never "main" twice, so the plan
 # and the move see the same text), runs the script in check mode and, when the pin moved, asks the registry whether the new

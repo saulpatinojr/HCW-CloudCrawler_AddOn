@@ -35,7 +35,7 @@
 # only after the "Protect main" ruleset's
 # required checks pass on the pull request itself (a fresh run on its own head). Those checks are the trusted signal.
 # They run the same upstream code, so turning CORE_AUTOMERGE on means trusting the App's releases
-# (docs/whats-new-upstream.md).
+# (UPSTREAM.md).
 #
 # Main only. The pull-request job runs this checkout's scripts/bump_core_pin.py before it mints the App token, so the
 # checkout must be main. A manual run started on any branch other than main fails at the bump job's first step with an

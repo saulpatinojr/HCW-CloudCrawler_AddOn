@@ -7,7 +7,7 @@ detectors and expires everything after two hours; a vanilla pane the website fra
 SHA-pinned workflows. The engine (`cloud-crawler-core`) is **written upstream** in `saulpatinojr/HCW-CloudCrawler_App`
 and adopted here unchanged as a release wheel (ADR 0001; `core-update.yml` opens the bump pull request). Detector and
 tool changes go upstream first; this repository owns the lab application, its boundary, its pane and its deployment.
-**Read `docs/whats-new-upstream.md` before changing behaviour here, and update it when you adopt an upstream change.**
+**Read `UPSTREAM.md` before changing behaviour here, and update it when you adopt an upstream change.**
 
 - Run `uv sync --all-packages`, then `uv run ruff check . && uv run ruff format --check .` and
   `uv run pytest -q --cov=src --cov-fail-under=85` before claiming anything works. Never claim a check passed that
@@ -39,11 +39,32 @@ tool changes go upstream first; this repository owns the lab application, its bo
   `loading | ready | working | unavailable` to each origin in `siteOrigins` only. Every `/api/*` error uses the
   `{error:{code,message,details?}}` envelope.
 - Settings carry the `CC_` prefix (`config.py`); the secret is `TURNSTILE_SECRET`, read once and never echoed.
-- ADRs: this edition's own in `docs/adr/` (template there; next number: 0005); upstream decisions are cited, not
-  copied (the App's decision records, 0001 to 0008 so far, are on the HCW documentation site:
-  https://docs.hybridcloudworks.com/apps/cloud-crawler/decision-log/; links are in `docs/whats-new-upstream.md`).
+- ADRs: this edition's own are written on the HCW documentation site, in `docs/addons/cloud-crawler/decisions/` of
+  the website repository, from the template there (next number: 0005), and listed in that folder's `decision-log.md`
+  (https://docs.hybridcloudworks.com/addons/cloud-crawler/decision-log/); see "Documentation model". Upstream decisions
+  are cited, not copied (the App's decision records, 0001 to 0008 so far, are on the same site:
+  https://docs.hybridcloudworks.com/apps/cloud-crawler/decision-log/; links are in `UPSTREAM.md`).
   Keep `CHANGELOG.md` current in the same pull request as the change. Pull requests open ready for review and follow
   `.github/PULL_REQUEST_TEMPLATE.md`.
+
+## Documentation model
+
+Markdown lives only in `README.md`, `CHANGELOG.md`, `VALIDATION.md`, `UPSTREAM.md`, `INTEGRATION.md`, `CONTRIBUTING.md`,
+`CODE_OF_CONDUCT.md`, this `CLAUDE.md`, `AGENTS.md`, the files GitHub reads from `.github/` (`SECURITY.md`, the pull
+request template, `copilot-instructions.md`, the issue forms), the authoring templates in `.github/templates/`, and
+the short READMEs of `infrastructure/` and `samples/`. `INTEGRATION.md` (the website integration guide) stays here
+because `guide-drift.yml` hands it to the website's check, which compares its pasted catalogue row with the website.
+`scripts/check-docs-governance.py` enforces this,
+refuses a `docs/` or `wiki/` folder, and checks that every relative link in those files resolves;
+`tests/unit/test_docs_governance.py` runs it in the `test` job. Everything else (the user guide, the API, the deployment
+pages, the runbook, the threat model, the website routes and the decision records) goes on the HCW
+documentation site, https://docs.hybridcloudworks.com/addons/cloud-crawler/, which is written in the
+`docs/addons/cloud-crawler/` folder of the website repository `saulpatinojr/HCW-HybridCloudWorks` (owner decisions
+2026-12-20: "the wiki does not exist anymore and /docs should not [be] documentation", and 2026-12-21: the add-ons'
+own documentation moves too). Never add a `docs/` folder here. There is no wiki: do not write to it or link to it. Where
+a document goes is decided by its content, not its file name, and there must never be two sources of truth. A change
+here that makes a site page wrong (a setting, a route, an error code, a limit, a release step) updates that page in a
+website pull request opened alongside it.
 
 ## How to communicate with the owner
 

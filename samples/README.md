@@ -37,7 +37,7 @@ which resources it covers (`selector`: `resourceTypes`, `tagSelectors`, `nameGlo
 `public-access-disabled`, `private-endpoint-present`, `managed-identity`, `tag-required`, `sku-allowed`,
 `region-allowed`, `advisor-findings`, `retirement-exposure` and `policy-assignment-present`; the last three read Azure
 results this edition never receives, so they report `unknown`. The limits on lengths and counts are listed in
-[`docs/api.md`](../docs/api.md).
+[the HTTP API](https://docs.hybridcloudworks.com/addons/cloud-crawler/api/#limits).
 
 ## Terraform files
 

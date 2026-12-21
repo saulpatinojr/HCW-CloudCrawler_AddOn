@@ -3,6 +3,11 @@
 The memory file for this repository about its upstream, `saulpatinojr/HCW-CloudCrawler_App` (the App edition). Newest
 entries first. Written for a reader, human or Claude session, who has not seen earlier conversations.
 
+Until 2026-12-21 this file was `docs/whats-new-upstream.md`. It moved to the root when the rest of `docs/` moved to the
+HCW documentation site (https://docs.hybridcloudworks.com/addons/cloud-crawler/): it stays in the repository because agents read it before every
+change and `core-update.yml` names it. An older entry below that names a `docs/...` file names where that file was then;
+those pages are now on the site.
+
 ## How to use this file
 
 Read it before you change behaviour here, adopt a new engine release, or answer a question about what the App has
@@ -30,6 +35,23 @@ host); nothing under `packages/` had changed since commit `4ba5add`.
 | Azure MCP Server | Pinned to 3.0.0 in the App (ADR 0001). **This repository never calls it.** | App ADR 0001 and 0003 |
 
 ## What changed
+
+### 2026-12-21: this repository's own documentation moved to the HCW documentation site (no upstream change)
+
+- **Not an upstream change; recorded here because this file moved.** The owner approved on 2026-12-21 moving the
+  add-ons' own documentation the way the App's moved on 2026-12-20. This repository's `docs/` pages (the user guide,
+  the output bundle, the HTTP API, the lab-host and appliance pages, the runbook, the threat model and the website
+  routes) and its decision records 0001 to 0004 are now in the
+  [Cloud Crawler AddOn](https://docs.hybridcloudworks.com/addons/cloud-crawler/) section of the site, written in the
+  website repository's `docs/addons/cloud-crawler/` folder. New decision records for this edition are written there
+  (next number 0005).
+- **This file is now `UPSTREAM.md`, at the root**, and every reference to it moved with it (`CLAUDE.md`, `AGENTS.md`,
+  `README.md`, the comment in `core-update.yml`, and the App's `CLAUDE.md`, pull request template, Copilot
+  instructions and README, which ask that App changes be recorded here).
+- **The website integration guide** stayed in the repository too, as `INTEGRATION.md` at the root, because the
+  weekly website check reads its pasted catalogue row; `guide-drift.yml` names it with `guide-path`.
+- `scripts/check-docs-governance.py` (run by `tests/unit/test_docs_governance.py`) now refuses a `docs/` or `wiki/`
+  folder and Markdown outside the allowed list. The engine, its pin and `core-update.yml`'s behaviour are untouched.
 
 ### 2026-12-20: the App's documentation moved to the HCW documentation site (nothing changes here)
 
@@ -504,7 +526,7 @@ done, and where it differed from the plan this file used to carry:
    `CAPABILITIES` stayed `("health", "pane")` because it must only list what exists. This is feature work, not adoption,
    and it decides whether the website can honestly show the tool as available.
    **Update, 2026-10-26: the upload route is built** ([issue 16](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/issues/16),
-   [ADR 0004](adr/0004-the-upload-route.md), [`docs/api.md`](api.md)); it is the content of release `0.2.0`, and
+   [ADR 0004](https://docs.hybridcloudworks.com/addons/cloud-crawler/decisions/0004-the-upload-route/), [the HTTP API](https://docs.hybridcloudworks.com/addons/cloud-crawler/api/)); it is the content of release `0.2.0`, and
    `CAPABILITIES` now lists it. It calls the engine's `ingest` and `evaluate_decision` and `bundle` as published, and builds
    the decision record the way the App's `adr_create` tool does (the engine does not contain that step: it lives in the
    App's `mcp_server.py`, so the lab keeps its own copy with limits, and the App's golden verdicts hold it to the same
@@ -519,7 +541,8 @@ package, because uv asked that address for the wheel's metadata each time it reb
 carries a `[[tool.uv.dependency-metadata]]` entry for the engine (its version line ends in `# CORE_METADATA`),
 `core-update.yml` moves that version with the pin, and a test compares the entry's dependency list with the installed
 wheel. So an engine release that changes the engine's dependencies turns the bump pull request red until the list is
-updated by hand. Runbook: "Keeping Dependabot's Python updates working" in `docs/operations/runbook.md`.
+updated by hand. Runbook: "Keeping Dependabot's Python updates working" in the operations runbook,
+https://docs.hybridcloudworks.com/addons/cloud-crawler/runbook/.
 
 ## Upstream decisions you can cite (not copied here)
 
@@ -529,7 +552,8 @@ that bind this repository most directly are [0001](https://docs.hybridcloudworks
 (Azure MCP Server pinned to 3.0.0), [0002](https://docs.hybridcloudworks.com/apps/cloud-crawler/decisions/0002-engine-moves-downstream-unchanged/)
 (the engine moves downstream unchanged) and [0003](https://docs.hybridcloudworks.com/apps/cloud-crawler/decisions/0003-the-addon-never-calls-azure/)
 (only the App and the website call Azure MCP); [0008](https://docs.hybridcloudworks.com/apps/cloud-crawler/decisions/0008-hosted-run-on-container-apps-with-azure-mcp-over-http/)
-(the App's hosted run) changes nothing here. This repository's own decisions are in `docs/adr/`.
+(the App's hosted run) changes nothing here. This repository's own decisions are on the same site, in the
+[Cloud Crawler AddOn decision log](https://docs.hybridcloudworks.com/addons/cloud-crawler/decision-log/) (0001 to 0004).
 
 ## Open upstream decisions that affect this repository
 

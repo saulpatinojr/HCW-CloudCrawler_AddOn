@@ -1,7 +1,14 @@
 # Website integration guide
 
+This file is read by a check as well as by people: the weekly `.github/workflows/guide-drift.yml` hands it to the
+website's reusable check, which compares the catalogue row pasted below, and the loopback port in the identity table,
+with the website's `main`. That is why it stays in the repository (until 2026-12-21 it was
+`docs/website-integration/integration-guide.md`) while the rest of this repository's documentation is on the HCW
+documentation site, in the [Cloud Crawler AddOn](https://docs.hybridcloudworks.com/addons/cloud-crawler/) section.
+
 How `hybridcloudworks.com` shows the Cloud Crawler lab edition, per the HCW AddOn Integration Standard (website
-repository `docs/standards/addon-integration-standard.md`, ADR 0035). The site frames this AddOn in a sandboxed pane on
+repository, on its documentation site: the [AddOn integration standard](https://docs.hybridcloudworks.com/standards/addon-integration-standard/) and
+[ADR 0035](https://docs.hybridcloudworks.com/decisions/0035-addon-pane-model/)). The site frames this AddOn in a sandboxed pane on
 one page; nothing from this repository is installed into the site bundle.
 
 **Where it stands, read on 2026-12-17.** The website's catalogue row for this AddOn is `status: 'available'`
@@ -30,7 +37,7 @@ image the row pins from the owner's next playbook run (the run that applies the 
 later runs are the owner's and are not recorded in this repository, so which version the host answers with today was not
 read here. Not verified by any session when this was written: the pane inside the website's frame in a real browser, and
 one real upload with the human check. The website's page for this pair
-(`docs/architecture/app-to-addon/cloud-crawler.md`) holds the rest of the record.
+([App to AddOn: Cloud Crawler](https://docs.hybridcloudworks.com/architecture/app-to-addon/cloud-crawler/)) holds the rest of the record.
 
 ## Identity
 
@@ -152,7 +159,7 @@ The settings are the `.env.example` of this repository. The last column is what 
 
 ## What this AddOn calls on the website's backend
 
-Nothing today, and by design nothing that reaches Azure (`docs/adr/0003-runs-on-the-lab-host.md`; the edition boundary).
+Nothing today, and by design nothing that reaches Azure ([ADR 0003](https://docs.hybridcloudworks.com/addons/cloud-crawler/decisions/0003-runs-on-the-lab-host/); the edition boundary).
 The upload route's one outbound request is the human-verification check, sent from the lab host to the verification
 service with the site key's secret; it is not a call to the website or to a cloud.
 The one planned path is the trusted-caller session API for the site's chat experience, which the website's Function App
