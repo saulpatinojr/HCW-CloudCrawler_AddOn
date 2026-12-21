@@ -827,3 +827,21 @@ days. Toolchain: Linux cloud session, no Docker daemon; uv 0.13.17 with uv-manag
 | The script end to end with mikefarah yq | yes, stand-in `gh` and `date` (limit 2027-01-18) | the four SQLite entries (2027-01-15) listed as due, label created, open issues counted, one issue created with the expected body |
 | actionlint, zizmor (`--offline`) | yes | no findings |
 | Either workflow on a real runner | **no**, CI only | the next manual run of `publish-images.yml` shows Trivy 0.76.1 in its log; `gh workflow run register-expiry.yml --ref main` shows the reminder (nothing is due before Monday 2027-01-04). The job runs on `ubuntu-26.04`, like every other workflow here (yq 4.55.1 and gh 2.107.0 are on that image, as reported by the coordinating session; not read here) |
+
+## Run 2026-12-21 (the documentation moves to the HCW documentation site)
+
+Every page of `docs/` moved to the website repository's `docs/addons/cloud-crawler/` folder (written there, not
+committed from here); `docs/whats-new-upstream.md` became `UPSTREAM.md` and
+`docs/website-integration/integration-guide.md` became `INTEGRATION.md`; the README's picture moved to `.github/assets/`; new `scripts/check-docs-governance.py` and its test. Toolchain: Linux cloud session,
+no Docker daemon; uv 0.13.8 (through `uvx`) with uv-managed CPython 3.15.
+
+| Check | Executed here | Result |
+| --- | --- | --- |
+| `uv sync --all-packages` | yes | 51 packages, nothing changed |
+| `uv run ruff check . && uv run ruff format --check .` | yes | `All checks passed!`, `92 files already formatted` |
+| `uv run pytest -q --cov=src --cov-fail-under=85` | yes | 1966 passed, 1 skipped (the real-yq test: no mikefarah yq here); coverage 97.59 percent |
+| `uv run python scripts/check-docs-governance.py` | yes | passes on the tree; red with a stray `docs/stray.md` and with a README link to a missing file, green again once removed |
+| The website's comparison on `INTEGRATION.md` | yes, `node scripts/addons/check-guide-drift.mjs --catalogue frontend/src/data/addons/catalogue.js --group-vars lab-host/ansible/group_vars/all.yml --guide <this repository>/INTEGRATION.md --id cloud-crawler` in a website checkout at `7950528` (Node 26) | `in step: 13 fields compared` (the twelve row fields and the port) |
+| The pinned reusable workflow accepts `guide-path` | yes, read | `addon-guide-check.yml` at `f6ab9569` declares the `guide-path` input |
+| `guide-drift.yml` on a real runner | **no**, CI only | the pull request runs it, because it changes the workflow file |
+| The site pages build | yes, in the website checkout | `mkdocs build --strict` with the new section added to a scratch copy of `mkdocs.yml`; recorded in the website pull request |

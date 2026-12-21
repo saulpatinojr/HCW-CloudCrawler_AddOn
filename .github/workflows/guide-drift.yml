@@ -1,5 +1,7 @@
-# Checks that the pasted catalogue row in docs/website-integration/integration-guide.md still matches the website
+# Checks that the pasted catalogue row in INTEGRATION.md still matches the website
 # (saulpatinojr/HCW-HybridCloudWorks#1356; runbook: docs/runbooks/addon-guide-drift.md in that repository).
+# The guide was docs/website-integration/integration-guide.md until 2026-12-21 (the reusable workflow's default
+# guide-path); it moved to the root when the rest of docs/ moved to the HCW documentation site, so guide-path names it.
 # The reusable workflow is pinned to a full commit sha (the line's comment says which branch it came from);
 # Dependabot (github-actions ecosystem) proposes updates. It needs no secret.
 name: Integration guide against the website
@@ -9,7 +11,7 @@ on:
     - cron: '35 6 * * 1'
   pull_request:
     paths:
-      - docs/website-integration/**
+      - INTEGRATION.md
       - .github/workflows/guide-drift.yml
   workflow_dispatch:
 
@@ -22,3 +24,4 @@ jobs:
       contents: read
     with:
       addon-id: cloud-crawler
+      guide-path: INTEGRATION.md

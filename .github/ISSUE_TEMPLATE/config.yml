@@ -8,7 +8,6 @@ contact_links:
   - name: Questions and discussion
     url: https://github.com/saulpatinojr/hcw-cloudcrawler_addon/discussions
     about: Use discussions for questions, ideas, and community help that are not actionable issues.
-    # Optional repository documentation link:
-    # - name: Documentation
-    #   url: https://github.com/saulpatinojr/hcw-cloudcrawler_addon/wiki
-    #   about: Read architecture, operations, and user documentation.
+  - name: Documentation
+    url: https://docs.hybridcloudworks.com/addons/cloud-crawler/
+    about: The user guide, the API, deployment, operations and the decision records, on the HCW documentation site.

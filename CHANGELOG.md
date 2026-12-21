@@ -94,6 +94,32 @@ once, merge one before rebasing the next.
 
 ### Changed
 
+- **This repository's documentation moved to the HCW documentation site.** The owner decided on 2026-12-20 that "the
+  wiki does not exist anymore and /docs should not [be] documentation", and on 2026-12-21 approved moving the add-ons'
+  own documentation the way the App repositories' moved. Every page of `docs/` (the user guide, the output bundle, the
+  HTTP API, the lab-host and appliance pages, the operations runbook, the threat model and the website routes) and the
+  decision records 0001 to 0004 with their template are now in the
+  [Cloud Crawler AddOn](https://docs.hybridcloudworks.com/addons/cloud-crawler/) section of the site, written in the
+  website repository's `docs/addons/cloud-crawler/` folder, and this repository has no `docs/` folder. New decision
+  records are written there (next number 0005). The sample-result picture the README shows moved to `.github/assets/`
+  (a copy is on the site for the user guide).
+  - `docs/whats-new-upstream.md` stayed in the repository, because agents read it before every change and
+    `core-update.yml` names it: it is now `UPSTREAM.md` at the root (`git mv`, so its history follows), and every
+    reference moved with it (`CLAUDE.md`, `AGENTS.md`, `README.md`, `core-update.yml`, and the App's files that ask
+    for an entry here).
+  - `docs/website-integration/integration-guide.md` stayed in the repository too, because the weekly `guide-drift.yml`
+    check reads its pasted catalogue row: it is now `INTEGRATION.md` at the root (`git mv`), and the workflow names it
+    with the reusable check's `guide-path` input (the pinned website commit accepts it). Its three mentions of website
+    documents are now links to the site.
+  - New `scripts/check-docs-governance.py`, run by `tests/unit/test_docs_governance.py` in the `test` job: it refuses
+    a `docs/` or `wiki/` folder and Markdown outside the allowed list, and fails on a relative link to a file that is
+    not there. `CLAUDE.md` has a "Documentation model" section; the pull request template asks for the site page to
+    be corrected alongside a change that makes it wrong.
+  - Links that pointed into `docs/` now point at the site: `README.md`, `NOTICE`, `samples/README.md`, `AGENTS.md`,
+    and the comments in `base-update.yml`, `dependabot.yml` and one test. The commented-out wiki link in the issue
+    chooser's `config.yml` is replaced by a link to the site. Nothing in the application, the pane or the image
+    changes.
+
 - **Links to the App's decision records point at the HCW documentation site.** On 2026-12-20 the App moved its guide
   pages and decision records out of its `docs/` folder to
   [docs.hybridcloudworks.com/apps/cloud-crawler](https://docs.hybridcloudworks.com/apps/cloud-crawler/) (owner

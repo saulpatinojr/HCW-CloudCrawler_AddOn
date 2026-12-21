@@ -4,7 +4,8 @@ move, and keeps untrusted text out of shell scripts.
 The credential is the same one core-update.yml uses: the repository variable HCW_MAIN_ADMIN_CLIENT_ID and the repository
 secret HCW_MAIN_ADMIN_PRIVATE_KEY, with no environment on the job. Most of these are static checks of the workflow text;
 they do not prove the credential works or that a run opens a pull request. core-update.yml's probe run proves the
-credential here, and the first real run (see docs/operations/runbook.md) proves the rest. The two `run:` scripts that
+credential here, and the first real run (see the operations runbook,
+https://docs.hybridcloudworks.com/addons/cloud-crawler/runbook/) proves the rest. The two `run:` scripts that
 make decisions (the registry check and the choice of whether the second job has work) are also executed here against
 stubbed `docker` and `gh` programs, because a regular expression over their text cannot show that they behave.
 """

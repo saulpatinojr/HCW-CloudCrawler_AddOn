@@ -2,7 +2,7 @@ Hybrid Cloud Works Cloud Crawler (lab edition)
 Copyright (c) 2026 Hybrid Cloud Works. Licensed under MIT (see LICENSE).
 
 Engine: cloud-crawler-core. It is written in saulpatinojr/HCW-CloudCrawler_App and adopted here unchanged
-(docs/adr/0001-lab-edition-never-calls-azure.md). This edition installs that repository's release wheel as a
+(ADR 0001, https://docs.hybridcloudworks.com/addons/cloud-crawler/decisions/0001-lab-edition-never-calls-azure/). This edition installs that repository's release wheel as a
 dependency, pinned by URL in pyproject.toml (the `# CORE_REF` line) and by sha256 in uv.lock; core-update.yml opens the
 pull request that moves the pin. The engine's package metadata declares MIT, the same licence as this repository; no
 engine source is kept here.

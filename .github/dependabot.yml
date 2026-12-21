@@ -14,7 +14,8 @@ updates:
   # [[tool.uv.dependency-metadata]], so uv 0.13.5 and later (what Dependabot runs) does not ask the address. Do not add
   # a `registries` entry (the repository is public; no credential is needed or wanted) or an `ignore` entry for the
   # engine (it does not stop the failure). The engine itself is moved only by .github/workflows/core-update.yml.
-  # Runbook: "Keeping Dependabot's Python updates working" in docs/operations/runbook.md.
+  # Runbook: "Keeping Dependabot's Python updates working" in the operations runbook,
+  # https://docs.hybridcloudworks.com/addons/cloud-crawler/runbook/
   - package-ecosystem: "uv"
     directory: "/"
     schedule:

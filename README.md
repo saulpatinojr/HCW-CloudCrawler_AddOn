@@ -17,14 +17,15 @@ runs deterministic drift detectors against the decision records in the
 session, and answers with evidence, drift findings, draft ADRs and review
 proposals. Everything lives in memory and expires after two hours.
 
-![The Cloud Crawler pane after a run on the built-in sample: a note that the result is not an audit; six summary tiles (6 contradicted, 19 supported, 3 unknown, 24 not applicable, score 67.4, coverage 89%); a table of the four claims of the starter decision with the detector, severity and verdict counts of each; and a line saying the sample file was read into 13 resources.](docs/assets/cloud-crawler-sample-result.png)
+![The Cloud Crawler pane after a run on the built-in sample: a note that the result is not an audit; six summary tiles (6 contradicted, 19 supported, 3 unknown, 24 not applicable, score 67.4, coverage 89%); a table of the four claims of the starter decision with the detector, severity and verdict counts of each; and a line saying the sample file was read into 13 resources.](.github/assets/cloud-crawler-sample-result.png)
 
 *What a run looks like.* The picture shows the built-in fictional sample ("Use the sample export" in the pane) checked
 against the starter decision, not a real estate: the sample's resources are named `hcw-sample-*` (`hcwsamplest*` for the two
 storage accounts, whose names take no hyphen) and its one subscription is the placeholder
 `00000000-0000-0000-0000-000000000001`. How to use the pane and read the four verdicts
-is in [`docs/demo/user-guide.md`](docs/demo/user-guide.md); the three report files a run gives back are described in
-[`docs/demo/output-bundle.md`](docs/demo/output-bundle.md).
+is in the [user guide](https://docs.hybridcloudworks.com/addons/cloud-crawler/user-guide/); the three report files a run gives back are described in
+[the output bundle](https://docs.hybridcloudworks.com/addons/cloud-crawler/output-bundle/). All of this repository's documentation is on the HCW documentation site,
+in the [Cloud Crawler AddOn](https://docs.hybridcloudworks.com/addons/cloud-crawler/) section.
 
 The engine is not written here. It is
 [`cloud-crawler-core`](https://github.com/saulpatinojr/HCW-CloudCrawler_App),
@@ -34,7 +35,7 @@ workflow in `.github/workflows/core-update.yml` opens the bump pull request).
 The engine is adopted at the App's release `v0.1.1` (the wheel's URL is pinned in
 `pyproject.toml` and its sha256 is recorded in `uv.lock`); what has changed upstream, and what the
 first adoption involved, is in
-[`docs/whats-new-upstream.md`](docs/whats-new-upstream.md).
+[`UPSTREAM.md`](UPSTREAM.md).
 This repository owns only the lab application, its edition boundary, its
 pane, its limits and its deployment on the website's lab host.
 
@@ -100,15 +101,15 @@ What exists in 0.3.0 to 0.3.4:
   same way and under the same limits since 0.3.0) and a decision, behind human verification, and the lab runs the
   engine's ingest and drift code and answers with findings,
   review notes, a draft decision record and a report bundle that carries `NOT-AN-AUDIT.md`; the results live in memory
-  for two hours, behind an owner token (see [`docs/api.md`](docs/api.md) and
-  [ADR 0004](docs/adr/0004-the-upload-route.md));
+  for two hours, behind an owner token (see [the HTTP API](https://docs.hybridcloudworks.com/addons/cloud-crawler/api/) and
+  [ADR 0004](https://docs.hybridcloudworks.com/addons/cloud-crawler/decisions/0004-the-upload-route/));
 - the pane (file picker, decision chooser, samples, results) that posts `{type:'hcw-addon', id:'cloud-crawler', state}`
   with the states `loading | ready | working | unavailable` to the website origins only;
 - the engine `cloud-crawler-core` 0.1.1 as a hash-pinned dependency (0.1.0 in the 0.1.0 and 0.2.0 images);
 - the security suite that proves the boundary, including inside the image;
 - the hardened Dockerfile and the publish, security and core-update workflows, with a release guard
   (`scripts/check_release_version.py`) that makes the publish workflow's dry run refuse everything a tag would be
-  refused for (how to release: [`docs/operations/runbook.md`](docs/operations/runbook.md)).
+  refused for (how to release: [the operations runbook](https://docs.hybridcloudworks.com/addons/cloud-crawler/runbook/)).
 
 Not yet: the MCP server surface and the trusted-caller session API for the site's chat path (later releases).
 Terraform *reading* (engine 0.1.1, [issue 29](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/issues/29)): the
@@ -149,7 +150,7 @@ repository follows it by itself: `.github/workflows/base-update.yml` and `script
 request that moves the pin when the website's pin changes, and a person reviews and merges it. The `lint` job in
 `ci.yml` and `tests/unit/test_base_image_pin.py` fail if the file and a `FROM` line ever disagree, and the
 `base-follows-website` job in `security.yml` stays as the second check. What to do when the run is red:
-[`docs/operations/runbook.md`](docs/operations/runbook.md).
+[the operations runbook](https://docs.hybridcloudworks.com/addons/cloud-crawler/runbook/).
 
 ## Integration with the website
 
@@ -166,7 +167,7 @@ request that moves the pin when the website's pin changes, and a person reviews 
 The contract is the website's AddOn integration standard and ADR 0035; this
 repository follows it rather than defining it. What exists on each side today,
 and how the website's row was flipped to `available`, is in
-[`docs/website-integration/`](docs/website-integration/integration-guide.md).
+the website integration guide, [`INTEGRATION.md`](INTEGRATION.md).
 
 ## Rules that do not bend
 
@@ -189,7 +190,8 @@ This repository was created from the organisation's template repository. It
 carries `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`,
 `.github/SECURITY.md`, `.github/CODEOWNERS`, the pull request and issue
 templates, CodeQL, dependency review, Dependabot and Qlty
-configuration, and `docs/adr/`. Pull requests open ready for review and follow
+configuration. Its documentation and decision records are on the HCW documentation site
+([Cloud Crawler AddOn](https://docs.hybridcloudworks.com/addons/cloud-crawler/)); there is no `docs/` folder. Pull requests open ready for review and follow
 `.github/PULL_REQUEST_TEMPLATE.md`; `CHANGELOG.md` is updated in the same pull
 request as the change.
 

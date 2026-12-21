@@ -57,7 +57,8 @@ run and why. Distinguish static, local, CI, staging, and production evidence. --
 
 ## Documentation and operations
 
-- [ ] User-facing or developer documentation updated when needed.
+- [ ] User-facing or developer documentation updated when needed. This repository has no `docs/` folder: a page on the HCW documentation site (https://docs.hybridcloudworks.com/addons/cloud-crawler/) that this change makes wrong is corrected in a website pull request, in `docs/addons/cloud-crawler/` of `saulpatinojr/HCW-HybridCloudWorks`, linked here.
+- [ ] If this adopts or reacts to an upstream App change, `UPSTREAM.md` has its entry.
 - [ ] Release notes, changelog, runbook, architecture record, migration notes, or security records updated when needed.
 - [ ] Remaining work is recorded in the repository's established tracker.
 - [ ] Rollout and rollback owners are identified when the change affects a shared environment.
