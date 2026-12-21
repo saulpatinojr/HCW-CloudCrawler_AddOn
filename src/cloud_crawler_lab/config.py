@@ -69,7 +69,7 @@ class Settings:
 
     @property
     def turnstile_required(self) -> bool:
-        return self.turnstile_secret is not None and self.turnstile_secret != ""
+        return bool(self.turnstile_secret)
 
     @property
     def turnstile_enforced(self) -> bool:

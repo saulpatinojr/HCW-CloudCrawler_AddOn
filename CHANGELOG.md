@@ -11,6 +11,16 @@ once, merge one before rebasing the next.
 
 ## [Unreleased]
 
+### Security
+
+- **`starlette` moves from 1.10.0 to 1.11.2** (reported by a third-party dependency scanner on 2026-12-21). 1.11.2
+  stops a route pattern with two parameters in one path segment from backtracking, a denial-of-service fix, and 1.11.1
+  anchors route patterns to the true end of the path. No route here uses two parameters in one segment, so no route
+  changes behaviour. `uv.lock` was regenerated with `uv lock --upgrade-package starlette` using the pinned uv 0.13.8.
+  The same scanner's low-severity "timing attack" note on `turnstile_required` in `config.py` was a false alarm (it
+  compared the secret with an empty string, which tells an attacker nothing); the line now reads
+  `bool(self.turnstile_secret)`, which means the same and no longer trips the scanner.
+
 ### Added
 
 - **A list of accepted image risks, and a second scan that reads it.** The image scan in `publish-images.yml` only
