@@ -58,7 +58,8 @@ one real upload with the human check. The website's page for this pair
 The website's row is the authority. This is a copy of it as of 2026-11-05 (the website pull request for [issue 29](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/issues/29), which restored "or your Terraform" and `terraform`; the row before it was website pull request [1413](https://github.com/saulpatinojr/HCW-HybridCloudWorks/pull/1413)). When
 this block and the website disagree, the website is right; the other three AddOns' guides had a pasted row that drifted
 this way, which is why the source is named. The weekly check in `.github/workflows/guide-drift.yml` compares the twelve
-fields below, and the loopback port in the table above, with the website's `main`.
+fields below, and the loopback port in the table above, with the website's `main`. The `docsUrl` line was brought in step on 2026-12-21 (website pull request
+[2261](https://github.com/saulpatinojr/HCW-HybridCloudWorks/pull/2261)), when the link moved from this repository's README to the documentation site.
 
 ```js
 {
@@ -72,7 +73,7 @@ fields below, and the loopback port in the table above, with the website's `main
   technology: ['resource-graph', 'terraform', 'architecture-decisions'],
   status: 'available',
   capabilities: ['downloads', 'clipboard-write'],
-  docsUrl: 'https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn#readme',
+  docsUrl: 'https://docs.hybridcloudworks.com/addons/cloud-crawler/',
   articleSlugs: []
 }
 ```
