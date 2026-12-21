@@ -94,6 +94,15 @@ once, merge one before rebasing the next.
 
 ### Changed
 
+- **The README opens with a banner and a visual overview.** A new SVG banner, `.github/assets/banner.svg` (the Cloud
+  Crawler amber with a "Lab edition" pill), sits above status badges for the `ci`, `security` and `CodeQL` workflows.
+  The README now says why a lab edition exists and how it differs from the App, shows the upload flow as a Mermaid
+  diagram, lists the four verdicts, puts the limits on one board (each read from `config.py` and `evidence.py`), and
+  keeps the boundary, the local run, the website contract and the existing screenshot. Two lines of the old README
+  were corrected on the way: it said the engine was 0.1.1, while `main` pins the App's `v0.2.0` (the published
+  `v0.3.4` image carries 0.1.1); and it said the security suite reads an MCP tool list, which this edition does not
+  have yet. Nothing in the code changes.
+
 - **This repository's documentation moved to the HCW documentation site.** The owner decided on 2026-12-20 that "the
   wiki does not exist anymore and /docs should not [be] documentation", and on 2026-12-21 approved moving the add-ons'
   own documentation the way the App repositories' moved. Every page of `docs/` (the user guide, the output bundle, the
