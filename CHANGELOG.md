@@ -94,6 +94,8 @@ once, merge one before rebasing the next.
 
 ### Changed
 
+- **`INTEGRATION.md`'s copy of the website catalogue row now links the documentation site.** Its `docsUrl` was this repository's README; it is now https://docs.hybridcloudworks.com/addons/cloud-crawler/, matching the website's row after website pull request [2261](https://github.com/saulpatinojr/HCW-HybridCloudWorks/pull/2261). No behaviour changes.
+
 - **The engine is the App's `v0.2.0` release** (`core-update` pull request 138, recorded here after the fact). The
   pin in `pyproject.toml` and the hash in `uv.lock` moved from `v0.1.1`; `UPSTREAM.md` has what the release changed.
 
