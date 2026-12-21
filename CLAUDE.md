@@ -20,7 +20,7 @@ tool changes go upstream first; this repository owns the lab application, its bo
   120-minute limits; exact-origin CORS; the content-free log writer; the "not production" and "no cloud connectivity
   by design" labels; the `NOT-AN-AUDIT.md` in every bundle.
 - The AddOn **collects evidence but never fetches it**: uploads, or results the website hands in through the
-  trusted-caller session API, are the only inputs. No Azure token, access token or refresh token is ever held here;
+  trusted-caller session API (not built yet: `edition.py` says so), are the only inputs. No Azure token, access token or refresh token is ever held here;
   the site validates identity and forwards nothing but asserted `{tenantId, userId, sessionId}` claims (ADR 0001).
 - Verdicts come from detectors, never from a model: `supported | contradicted | unknown | not-applicable`; unknown
   lowers coverage, never score. Detector ids and evaluator kinds are only added, never renamed.
