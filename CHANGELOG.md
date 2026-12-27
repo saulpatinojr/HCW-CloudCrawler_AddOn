@@ -11,6 +11,12 @@ once, merge one before rebasing the next.
 
 ## [Unreleased]
 
+### Changed
+
+- The engine moves from `cloud-crawler-core` 0.4.0 to 0.4.1. It guards `findings.csv` itself against text that a
+  spreadsheet would run as a formula after a semicolon or a line break, which this edition already did, and now also
+  after a tab. No verdict changes.
+
 ### Security
 
 - Two new flaws in SQLite's full-text search, CVE-2026-154739 and CVE-2026-154740, are reviewed and accepted until
