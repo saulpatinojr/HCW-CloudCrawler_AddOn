@@ -36,6 +36,39 @@ host); nothing under `packages/` had changed since commit `4ba5add`.
 
 ## What changed
 
+### 2026-12-26: five more rules, a fourth report file, and records that can be kept (not released yet)
+
+Nothing to do until the App tags its next release; `core-update.yml` then opens the usual pull request. Read this before
+merging it. The changes are in the App's branch `feat/fuller-product`.
+
+- **This one needs a change here.** `report.bundle` now returns a fourth file, `findings.csv`. `analysis.py` passes on
+  every file `bundle` returns, `routes/uploads.py` knows the content type of three, and `tests/unit/test_upload_api.py`
+  expects exactly three. `tests/security/test_report_markdown.py` fails too: it wants no text from an upload to appear raw
+  in any report file, and a CSV file carries names as they are. So the bump's tests will fail (checked on 2026-12-26 by
+  running this repository's tests against the branch) until this edition either serves the file (type
+  `text/csv; charset=utf-8`, as a download; the website's pane then lists it) or leaves it out on purpose. The engine
+  guards its cells against being run as spreadsheet formulas. The note in `analysis.py` that says "one of the three report files" changes with it.
+- **Five new detector ids:** `https-only`, `tls-minimum`, `customer-managed-key`, `type-allowed`, `name-pattern`. A
+  visitor's decision may name them as soon as the engine is adopted, because `decisions.py` accepts what `DETECTORS`
+  holds. No id was renamed. A Terraform row carries none of the first three settings, so it answers `unknown`.
+- **Verdicts that change for the same upload:**
+    - A Resource Graph export that Azure cut short is marked `truncated`, and a rule over it says that part is `unknown`.
+    - A subscription in the decision's scope that no evidence describes gives an `unknown` instead of nothing.
+    - A payload nested more than 100 levels deep is refused (`too_large`) for every kind, not only Terraform.
+    - Name filters in a scope ignore letter case.
+- **Evidence from `group_resource_list`** (Azure MCP) gives resources with a name, type and region only. Rules about
+  settings do not judge them, and a resource that a later whole reading of its subscription lacks no longer counts. This edition collects nothing from Azure, so it does not meet them.
+- **`InMemoryLedger` has `dump`, `load`, `prune` and `evaluations`,** and `TABLES` and `LEDGER_SCHEMA` describe what is
+  dumped. A contradiction is now one per claim, resource and Advisor recommendation, and closes when the claim is answered in
+  full without it. A declined review is asked again only when something new breaks. Nothing in this repository's `src/` uses the ledger.
+- **New engine models:** `Evaluation` and `ListedResourceRow`; Advisor rows gain `description`, `benefits` and
+  `learnMoreLink`. **New log words:** `decision_retired`, `superseded`, `deprecated`, `rejected`.
+- **Tool schemas in the App, additions only:** new tools `detector_list`, `adr_retire`, `drift_history` and
+  `report_bundle`; `adr_create` takes `supersedes`; `drift_list` answers with `countsUntil`. The tool layer is not part of
+  the engine.
+- **App only, nothing reaches this edition:** the fuller web page, keeping records in a file or in Azure Storage, and
+  reading Azure on a timer (App decision record 0011; the next is 0012).
+
 ### 2026-12-26: the App gains a web page, and the engine judges only what was read (released as `v0.3.0`)
 
 The App published [`v0.3.0`](https://github.com/saulpatinojr/HCW-CloudCrawler_App/releases/tag/v0.3.0) on
