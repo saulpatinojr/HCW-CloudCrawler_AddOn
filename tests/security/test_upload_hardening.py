@@ -239,6 +239,8 @@ def test_the_source_has_no_way_to_write_a_file_or_to_run_a_program():
         "tempfile",
         "shutil",
         "sqlite3",
+        "_sqlite3",
+        "dbm",
         "shelve",
         "pickle",
         "marshal",
