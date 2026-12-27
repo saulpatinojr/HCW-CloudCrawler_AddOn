@@ -17,8 +17,8 @@ Azure MCP Server: this edition neither includes nor runs Microsoft's Azure MCP S
 Today it reads only what is uploaded. Once the trusted-caller session API exists (not built yet), it will also read what
 the website hands in, which may be results the website obtained from that server.
 
-The pane's theme tokens (web/theme.css) are copied from the hybridcloudworks.com website repository
-(HCW-HybridCloudWorks, frontend/src/index.css) on 2026-10-10. The pane loads no fonts from the site.
+web/theme.css, web/styles.css and web/places.js are the design files that every HCW app shares. The pane's font, Figtree
+(web/figtree.woff2), is by The Figtree Project Authors, under the SIL Open Font License 1.1 (web/figtree-OFL.txt). The pane loads no fonts from the site.
 
 Samples and test data are fictional: subscription 00000000-0000-0000-0000-000000000001 and hcw-sample-* names (the
 storage accounts, whose names Azure forbids a hyphen in, are hcwsamplest*). Nothing in samples/ is or ever was a real

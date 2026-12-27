@@ -13,6 +13,12 @@ once, merge one before rebasing the next.
 
 ### Changed
 
+- **The pane has the new HCW app look.** Cloud Crawler's own color (green), the Raincloud logo, the Figtree font and a row of
+  places that stays in view: Evidence and Decision, then Result, Findings, Review notes and Report once there is one.
+  `web/theme.css`, `web/styles.css` and `web/places.js` are the shared design files that every HCW app holds, so they are
+  the same in the other AddOns. Each severity has a shape of its own before the word. What the pane does, its words, its
+  addresses and what it says to the website are unchanged.
+
 - The engine moves from `cloud-crawler-core` 0.4.0 to 0.4.1. It guards `findings.csv` itself against text that a
   spreadsheet would run as a formula after a semicolon or a line break, which this edition already did, and now also
   after a tab. No verdict changes.

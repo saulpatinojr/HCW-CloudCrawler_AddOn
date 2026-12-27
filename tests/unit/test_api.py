@@ -79,6 +79,9 @@ def test_pane_is_served_and_stays_under_the_static_directory(client):
     assert js.status_code == 200 and "hcw-addon" in js.text and "'cloud-crawler'" in js.text
     assert js.headers["cache-control"] == "public, max-age=300"
     assert client.get("/theme.css").status_code == 200 and client.get("/styles.css").status_code == 200
+    font = client.get("/figtree.woff2")
+    assert font.status_code == 200 and font.headers["content-type"] == "font/woff2"
+    assert client.get("/logo.svg").status_code == 200 and client.get("/places.js").status_code == 200
     assert client.get("/missing.js").status_code == 404
     assert client.get("/../pyproject.toml").status_code == 404
     assert client.get("/%2e%2e/pyproject.toml").status_code == 404

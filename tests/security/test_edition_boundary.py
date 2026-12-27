@@ -72,6 +72,8 @@ def test_cloud_sdks_not_importable_in_this_environment():
 
 def test_pane_has_no_credential_inputs():
     for path in (ROOT / "web").glob("*"):
+        if path.suffix == ".woff2":
+            continue
         text = path.read_text(encoding="utf-8")
         assert 'type="password"' not in text and "type='password'" not in text, path
         assert "<input" not in text or 'type="file"' in text, "the only input is the file picker"

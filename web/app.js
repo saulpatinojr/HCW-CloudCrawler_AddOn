@@ -326,7 +326,7 @@
     var claimBody = $('claims').querySelector('tbody'); clear(claimBody);
     d.claims.forEach(function (c) {
       var tr = el('tr');
-      [c.statement, c.detectorId, c.severity, c.contradicted, c.supported, c.unknown, c.notApplicable].forEach(function (v, i) { tr.appendChild(el('td', i >= 3 ? 'num' : null, v)); });
+      [c.statement, c.detectorId, c.severity, c.contradicted, c.supported, c.unknown, c.notApplicable].forEach(function (v, i) { tr.appendChild(el('td', i >= 3 ? 'num' : i === 2 ? 'sev-' + v : null, v)); });
       claimBody.appendChild(tr);
     });
     var ev = $('evidence-list'); clear(ev);
