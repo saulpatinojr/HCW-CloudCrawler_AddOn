@@ -21,8 +21,25 @@ once, merge one before rebasing the next.
   compared the secret with an empty string, which tells an attacker nothing); the line now reads
   `bool(self.turnstile_secret)`, which means the same and no longer trips the scanner.
 
+### Changed
+
+- **The engine moves from `cloud-crawler-core` 0.2.0 to 0.4.0** (the App's release
+  [v0.4.0](https://github.com/saulpatinojr/HCW-CloudCrawler_App/releases/tag/v0.4.0), pull request
+  [164](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/pull/164)). The same upload can now get a different
+  answer: a rule over a Resource Graph export that Azure cut short says `unknown` for the part that is missing; a
+  subscription the decision names and no file describes gives an `unknown`; and name filters ignore letter case. [`UPSTREAM.md`](UPSTREAM.md) lists every change.
+
 ### Added
 
+- **The findings as a spreadsheet file.** A result carries a fourth report file, `findings.csv`, with one row per listed
+  finding; the pane has a button for it, **Download findings (spreadsheet, CSV)**. Two things are done so that it opens
+  well in a spreadsheet program: the file starts with the UTF-8 mark, without which Excel garbles accented letters, and
+  a name that would start a formula gets an apostrophe in front. The engine guards the start of each cell; this edition also
+  guards what follows a semicolon or a line break, because a computer whose list separator is a semicolon starts a new
+  cell there.
+- **Five more rules a decision can use:** `https-only`, `tls-minimum`, `customer-managed-key`, `type-allowed` and
+  `name-pattern`. `name-pattern` needs a list of patterns, which the upload used to refuse for every parameter; it is now
+  accepted for that rule only, up to 10 patterns with at most 8 `*` each, the limits name filters already have.
 - **A list of accepted image risks, and a second scan that reads it.** The image scan in `publish-images.yml` only
   ever looked at problems that already have a fix, so the Debian base image's unfixed HIGH and CRITICAL problems were
   never shown anywhere. The scan now runs twice with the same pinned scanner. The first pass is unchanged: a fixable

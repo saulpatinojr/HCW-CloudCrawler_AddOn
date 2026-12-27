@@ -1,4 +1,6 @@
 import asyncio
+import csv
+import io
 import json
 import threading
 import time
@@ -49,7 +51,12 @@ def test_the_whole_lifecycle_create_read_files_delete(client, created):
         "proposalCount",
         "files",
     }
-    assert body["expiresAt"].endswith("Z") and body["files"] == ["NOT-AN-AUDIT.md", "report.json", "report.md"]
+    assert body["expiresAt"].endswith("Z") and body["files"] == [
+        "NOT-AN-AUDIT.md",
+        "findings.csv",
+        "report.json",
+        "report.md",
+    ]
     assert body["summary"] == {
         "supported": 3,
         "contradicted": 2,
@@ -91,6 +98,11 @@ def test_the_whole_lifecycle_create_read_files_delete(client, created):
     report = client.get(f"/api/uploads/{upload_id}/files/report.json", headers=headers)
     assert report.status_code == 200 and report.headers["content-type"] == "application/json"
     assert report.json()["lab"]["edition"] == "lab" and report.json()["decision"]["status"] == "draft"
+    sheet = client.get(f"/api/uploads/{upload_id}/files/findings.csv", headers=headers)
+    assert sheet.status_code == 200 and sheet.headers["content-type"] == "text/csv; charset=utf-8"
+    assert sheet.headers["content-disposition"] == 'attachment; filename="cloud-crawler-findings.csv"'
+    rows = list(csv.DictReader(io.StringIO(sheet.content.decode("utf-8-sig"))))
+    assert [(r["verdict"], r["resource"]) for r in rows] == [(f["verdict"], f["resourceId"]) for f in full["findings"]]
     note = client.get(f"/api/uploads/{upload_id}/files/NOT-AN-AUDIT.md", headers=headers)
     assert note.status_code == 200 and note.text.startswith("# Not an audit")
 
@@ -98,6 +110,42 @@ def test_the_whole_lifecycle_create_read_files_delete(client, created):
     assert client.get(f"/api/uploads/{upload_id}", headers=headers).status_code == 404
     assert client.get(f"/api/uploads/{upload_id}/files/report.md", headers=headers).status_code == 404
     assert client.delete(f"/api/uploads/{upload_id}", headers=headers).status_code == 404
+
+
+@pytest.mark.parametrize(
+    ("detector", "prop", "operator", "value", "parameters"),
+    [
+        ("https-only", "httpsOnly", "eq", True, {}),
+        ("tls-minimum", "tlsVersion", "gte", 1.2, {}),
+        ("customer-managed-key", "customerManagedKey", "eq", True, {}),
+        ("type-allowed", "type", "neq", "microsoft.compute/virtualmachines", {}),
+        ("name-pattern", "nameMatches", "eq", True, {"patterns": ["hcw-*"]}),
+    ],
+)
+def test_a_decision_may_name_the_rules_that_came_with_engine_0_4(client, detector, prop, operator, value, parameters):
+    decision = one_claim_decision(
+        detectorId=detector,
+        parameters=parameters,
+        expectation={"property": prop, "operator": operator, "value": value},
+    )
+    created = client.post("/api/uploads", json=make_body(load_sample("sample-resource-graph.json"), decision))
+    assert created.status_code == 201, created.text
+    [claim] = created.json()["claims"]
+    judged = claim["contradicted"] + claim["supported"]
+    assert claim["detectorId"] == detector and judged + claim["unknown"] > 0
+    if detector != "customer-managed-key":  # the sample says nothing about keys
+        assert judged > 0
+    if detector in ("type-allowed", "name-pattern"):  # every row carries a type and a name
+        assert claim["unknown"] == 0
+
+
+def test_an_export_that_azure_cut_short_leaves_part_of_the_answer_unknown(client):
+    export = load_sample("sample-resource-graph.json")
+    whole = client.post("/api/uploads", json=make_body(export, one_claim_decision())).json()["summary"]
+    export["totalRecords"] = len(export["data"]) + 1
+    export["resultTruncated"] = "true"
+    cut = client.post("/api/uploads", json=make_body(export, one_claim_decision())).json()["summary"]
+    assert cut["unknown"] == whole["unknown"] + 1 and cut["contradicted"] == whole["contradicted"]
 
 
 def test_every_output_carries_the_not_an_audit_note(client, created):
@@ -126,7 +174,7 @@ def test_owner_token_isolation(client, created):
     upload_id = created.json()["uploadId"]
     other = create(client)
     for headers in ({}, {"x-owner-token": "wrong"}, {"x-owner-token": "x" * 200}, owner(other)):
-        for path in ("", "/files/report.md", "/files/report.json", "/files/NOT-AN-AUDIT.md"):
+        for path in ("", "/files/report.md", "/files/report.json", "/files/findings.csv", "/files/NOT-AN-AUDIT.md"):
             r = client.get(f"/api/uploads/{upload_id}{path}", headers=headers)
             assert r.status_code == 404 and r.json() == {"error": {"code": "not_found", "message": "Not found."}}
         assert client.delete(f"/api/uploads/{upload_id}", headers=headers).status_code == 404
@@ -137,7 +185,7 @@ def test_owner_token_isolation(client, created):
 def test_the_token_is_in_the_creating_response_only(client, created):
     token = created.json()["ownerToken"]
     upload_id = created.json()["uploadId"]
-    for path in ("", "/files/report.md", "/files/report.json"):
+    for path in ("", "/files/report.md", "/files/report.json", "/files/findings.csv"):
         assert token not in client.get(f"/api/uploads/{upload_id}{path}", headers=owner(created)).text
 
 

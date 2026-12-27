@@ -3,7 +3,8 @@
 The shape is the App's `DecisionInput` (the `adr_create` tool), so a decision file written for the App uploads
 here unchanged, with limits added: every string, list and mapping has a size, a claim's values are plain scalars
 (a list or an object inside a comparison is how an unhashable value would reach the engine's set arithmetic), and a
-glob may not hold more than a few wildcards. A decision is always recorded as a draft; accepting one is a person's
+glob may not hold more than a few wildcards. One parameter is a list: the name patterns of `name-pattern`, held to
+the limits of `nameGlobs`. A decision is always recorded as a draft; accepting one is a person's
 act, upstream, and never happens in the lab.
 
 Refusals are content-free: they name a claim by its position and a reason from a fixed list, never by what the
@@ -31,7 +32,7 @@ from cloud_crawler_core.models import (
     SourceProvenance,
     SourceType,
 )
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationInfo, field_validator
 
 from cloud_crawler_lab.errors import ApiError
 
@@ -44,6 +45,13 @@ Paragraph = Annotated[str, StringConstraints(max_length=4000)]
 Name = Annotated[str, StringConstraints(min_length=1, max_length=128)]
 Scalar = Short | int | float | bool | None
 Lines = Annotated[list[Line], Field(max_length=20, default_factory=list)]
+Globs = Annotated[list[Name], Field(max_length=10)]
+
+
+def _few_wildcards(globs: list[str]) -> list[str]:
+    if any(glob.count("*") > MAX_WILDCARDS for glob in globs):
+        raise ValueError("too many wildcards")
+    return globs
 
 
 class StrictInput(BaseModel):
@@ -59,26 +67,34 @@ class ExpectationInput(StrictInput):
 class SelectorInput(StrictInput):
     resourceTypes: Annotated[list[Name], Field(max_length=30)] = Field(default_factory=list)
     tagSelectors: Annotated[dict[Name, Short], Field(max_length=10)] = Field(default_factory=dict)
-    nameGlobs: Annotated[list[Name], Field(max_length=10)] = Field(default_factory=list)
+    nameGlobs: Globs = Field(default_factory=list)
     subscriptionIds: Annotated[list[Name], Field(max_length=20)] = Field(default_factory=list)
 
     @field_validator("nameGlobs")
     @classmethod
-    def _few_wildcards(cls, globs: list[str]) -> list[str]:
-        if any(glob.count("*") > MAX_WILDCARDS for glob in globs):
-            raise ValueError("too many wildcards")
-        return globs
+    def _bounded_globs(cls, globs: list[str]) -> list[str]:
+        return _few_wildcards(globs)
 
 
 class ClaimInput(StrictInput):
     statement: Annotated[str, StringConstraints(min_length=1, max_length=500)]
     detectorId: Name
     expectation: ExpectationInput
-    parameters: Annotated[dict[Name, Scalar], Field(max_length=10)] = Field(default_factory=dict)
+    parameters: Annotated[dict[Name, Scalar | Globs], Field(max_length=10)] = Field(default_factory=dict)
     selector: SelectorInput = Field(default_factory=SelectorInput)
     severity: Severity = Severity.HIGH
     required: bool = True
     maxAgeHours: int = Field(default=24, ge=1, le=8760)
+
+    @field_validator("parameters")
+    @classmethod
+    def _only_patterns_is_a_list(cls, parameters: dict[str, Any], info: ValidationInfo) -> dict[str, Any]:
+        for name, value in parameters.items():
+            if isinstance(value, list):
+                if (info.data.get("detectorId"), name) != ("name-pattern", "patterns"):
+                    raise ValueError("a parameter is a single value")
+                _few_wildcards(value)
+        return parameters
 
 
 class AlternativeInput(StrictInput):

@@ -17,8 +17,9 @@ same change set (the App's `CLAUDE.md` asks for this too), and refresh the table
 ## Current upstream state
 
 Written on 2026-10-26 against the App's release [v0.1.0](https://github.com/saulpatinojr/HCW-CloudCrawler_App/releases/tag/v0.1.0);
-the table below was refreshed on 2026-12-18 against [v0.2.0](https://github.com/saulpatinojr/HCW-CloudCrawler_App/releases/tag/v0.2.0),
-the release this repository pins since pull request 138 (before that, `v0.1.1` from pull request 51).
+the table below was refreshed on 2026-12-27 against [v0.4.0](https://github.com/saulpatinojr/HCW-CloudCrawler_App/releases/tag/v0.4.0),
+the release this repository pins since pull request 164 (before that, `v0.2.0` from pull request 138 and `v0.1.1` from
+pull request 51).
 `v0.1.0` was published
 2026-10-26 04:00 UTC from commit `8142b69`. Before that, on 2026-10-24, the App's `main` was at commit `9bad3d1`
 (merge of pull request [34](https://github.com/saulpatinojr/HCW-CloudCrawler_App/pull/34), Microsoft Entra sign-in in the App
@@ -26,12 +27,12 @@ host); nothing under `packages/` had changed since commit `4ba5add`.
 
 | Question | Answer | How it was checked |
 | --- | --- | --- |
-| Has the App published a release? | **Yes: `v0.1.0`** (2026-10-26), **`v0.1.1`** (2026-11-04), **`v0.2.0`** (2026-12-18, the engine pinned here; see the entries of 2026-12-18), **`v0.2.1`** and **`v0.3.0`** (both 2026-12-26) and **`v0.4.0`** (2026-12-27; see the entries of 2026-12-26). `v0.1.0` and `v0.1.1` have three files each, named for their version: the wheel, the source archive and `cloud-crawler-core.cdx.json` (the software bill of materials). From `v0.2.0` on there is a fourth, `cloud_crawler_core-<version>.intoto.jsonl` (the provenance file). | `gh api repos/saulpatinojr/HCW-CloudCrawler_App/releases/tags/v0.2.0`, read on 2026-12-18; `gh release list` for `v0.2.1` and `v0.3.0`, 2026-12-26; `gh release view v0.4.0`, 2026-12-27 |
-| What does `core-update.yml` do today? | It reads the `# CORE_REF v0.2.0` line now in `pyproject.toml` and compares it with the App's latest release. At `v0.2.0` it reports "already at v0.2.0" and stops; when the App tags a newer release it opens the bump pull request, moving the pin and the version line of the engine's static metadata (marker `# CORE_METADATA`, see "First adoption", the paragraph after item 7) together. Since 2026-10-31 it does this in **two jobs**: `bump` runs the new engine through this edition's lint and tests with no secret; `pull-request` runs no project or engine code, regenerates `pyproject.toml` and `uv.lock` itself, refuses the first job's files unless they match exactly, and only then uses the App key (see the entry of 2026-10-31 below). | `.github/workflows/core-update.yml`; the first adoption added the line by hand (see "First adoption", done) |
+| Has the App published a release? | **Yes: `v0.1.0`** (2026-10-26), **`v0.1.1`** (2026-11-04), **`v0.2.0`** (2026-12-18; see the entries of 2026-12-18), **`v0.2.1`** and **`v0.3.0`** (both 2026-12-26) and **`v0.4.0`** (2026-12-27, the engine pinned here; see the entries of 2026-12-26). `v0.1.0` and `v0.1.1` have three files each, named for their version: the wheel, the source archive and `cloud-crawler-core.cdx.json` (the software bill of materials). From `v0.2.0` on there is a fourth, `cloud_crawler_core-<version>.intoto.jsonl` (the provenance file). | `gh api repos/saulpatinojr/HCW-CloudCrawler_App/releases/tags/v0.2.0`, read on 2026-12-18; `gh release list` for `v0.2.1` and `v0.3.0`, 2026-12-26; `gh release view v0.4.0`, 2026-12-27 |
+| What does `core-update.yml` do today? | It reads the `# CORE_REF v0.4.0` line now in `pyproject.toml` and compares it with the App's latest release. At `v0.4.0` it reports "already at v0.4.0" and stops; when the App tags a newer release it opens the bump pull request, moving the pin and the version line of the engine's static metadata (marker `# CORE_METADATA`, see "First adoption", the paragraph after item 7) together. Since 2026-10-31 it does this in **two jobs**: `bump` runs the new engine through this edition's lint and tests with no secret; `pull-request` runs no project or engine code, regenerates `pyproject.toml` and `uv.lock` itself, refuses the first job's files unless they match exactly, and only then uses the App key (see the entry of 2026-10-31 below). | `.github/workflows/core-update.yml`; the first adoption added the line by hand (see "First adoption", done) |
 | Engine version in the App | `cloud-crawler-core` 0.4.0; the App edition is also 0.4.0 | Read from the `v0.4.0` tag on 2026-12-27 |
-| What this repository pins | **`cloud-crawler-core` 0.2.0**, by release-asset URL on one line of `pyproject.toml`, with the wheel's sha256 `19f48f6ea514db52ec7237590ae0c66ade0b29c3820682ac1e9fb1c9147a8730` recorded in `uv.lock` (pull request 138). On 2026-12-18 that sha256 matched the digest GitHub reports for the release asset. Its build provenance was **not** re-verified from the session that wrote this (the signing log's hosts were not reachable from there); the App's tag run verified it before publishing. Before pull request 138 the pin was 0.1.1 (sha256 `45a5def5…`, provenance verified with `gh attestation verify` on 2026-11-05). | `gh api .../releases/tags/v0.2.0` (asset digest) and the diff of pull request 138, 2026-12-18 |
+| What this repository pins | **`cloud-crawler-core` 0.4.0**, by release-asset URL on one line of `pyproject.toml`, with the wheel's sha256 `ab23f8758e20213a93106e30d5420357a3160007c723a5f77ccb8a598ebf0e14` recorded in `uv.lock` (pull request 164). On 2026-12-27 that sha256 matched the digest GitHub reports for the release asset, and `gh attestation verify` accepted the wheel's signed build proof. Before it, 0.2.0 (sha256 `19f48f6e…`, pull request 138) and 0.1.1 (sha256 `45a5def5…`). | `gh release view v0.4.0` (asset digest), `gh attestation verify` and `uv.lock`, 2026-12-27 |
 | Does the engine's log-word list match the lab's? | **No, and it is not copied any more.** The old copy of the engine's redaction module had drifted: ten words that only the lab logs (`session_opened`, `session_closed`, the five `turnstile_*` outcomes, `unsupported_media_type`, `arg-json`, `arg-csv`) are not in the engine's list. `security/redaction.py` is now a thin module: the engine's `scrub`, `VisitorDataError` and guard, plus those ten words. | `tests/security/test_engine_adoption.py` |
-| Compatible with this repository's pins? | **Yes, with the 0.2.0 wheel pinned here.** The engine 0.2.0 declares `Requires-Python: >=3.15.2,<3.16`, the same range this repository requires since 2026-11-14. It still requires only `pydantic>=2.14,<3`, and its code is the same as 0.1.1 apart from the version constant and one comment. Pull request 138's checks (lint, test, image, security) were green, and so was `main` after the merge. The earlier history of the Python floor is in the entries of 2026-11-03 and 2026-11-14 below. | `packages/cloud-crawler-core/pyproject.toml` at the `v0.2.0` tag; pull request 138's checks, 2026-12-18 |
+| Compatible with this repository's pins? | **Yes, with the 0.4.0 wheel pinned here**, once this edition served the fourth report file (the entry below). The engine 0.4.0 still requires Python `>=3.15.2,<3.16` and only `pydantic>=2.14,<3`. The earlier history of the Python floor is in the entries of 2026-11-03 and 2026-11-14 below. | The wheel's metadata, and pull request 164's checks, 2026-12-27 |
 | Azure MCP Server | Pinned to 3.0.0 in the App (ADR 0001). **This repository never calls it.** | App ADR 0001 and 0003 |
 
 ## What changed
@@ -43,7 +44,11 @@ The App published [`v0.4.0`](https://github.com/saulpatinojr/HCW-CloudCrawler_Ap
 entry about `v0.3.0` below applies as well. Read both before merging it. The changes came with
 [App pull request 142](https://github.com/saulpatinojr/HCW-CloudCrawler_App/pull/142).
 
-- **This one needs a change here.** `report.bundle` now returns a fourth file, `findings.csv`. `analysis.py` passes on
+- **This one needed a change here, made in pull request 164.** `findings.csv` is served as a download (`FILES` in
+  `routes/uploads.py`) and the pane has a button for it. `analysis.py` adds the UTF-8 mark and guards the character after
+  a semicolon or a line break too, for computers whose list separator is a semicolon. `decisions.py` accepts a list for the
+  parameter `patterns` of `name-pattern`, which it refused for every parameter. What was written before the change:
+- `report.bundle` now returns a fourth file, `findings.csv`. `analysis.py` passes on
   every file `bundle` returns, `routes/uploads.py` knows the content type of three, and `tests/unit/test_upload_api.py`
   expects exactly three. `tests/security/test_report_markdown.py` fails too: it wants no text from an upload to appear raw
   in any report file, and a CSV file carries names as they are. So the bump's tests will fail (checked on 2026-12-26 by
@@ -56,7 +61,8 @@ entry about `v0.3.0` below applies as well. Read both before merging it. The cha
 - **Verdicts that change for the same upload:**
     - A Resource Graph export that Azure cut short is marked `truncated`, and a rule over it says that part is `unknown`.
     - A subscription in the decision's scope that no evidence describes gives an `unknown` instead of nothing.
-    - A payload nested more than 100 levels deep is refused (`too_large`) for every kind, not only Terraform.
+    - A payload nested more than 100 levels deep is refused (`too_large`) for every kind, not only Terraform. This
+      edition never gets there: it refuses anything deeper than 64 levels first (`too_complex`).
     - Name filters in a scope ignore letter case.
 - **Evidence from `group_resource_list`** (Azure MCP) gives resources with a name, type and region only. Rules about
   settings do not judge them, and a resource that a later whole reading of its subscription lacks no longer counts. This edition collects nothing from Azure, so it does not meet them.

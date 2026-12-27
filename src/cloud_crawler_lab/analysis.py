@@ -48,9 +48,9 @@ LISTED_RESOURCES_PER_PROPOSAL = 100
 # `observed` and `expected` echo what the export held. Past this many characters they are replaced by a marker.
 MAX_SHOWN_VALUE = 1_024
 MAX_ITEM_BYTES = 8 * 1024 * 1024
-# The lab has no archive: a result carries three report files, each fetched by name (`FILES` in routes/uploads.py).
+# The lab has no archive: a result carries four report files, each fetched by name (`FILES` in routes/uploads.py).
 NOT_AN_AUDIT_LINE = (
-    "Not an audit. NOT-AN-AUDIT.md, one of the three report files, says what the verdicts do and do not mean."
+    "Not an audit. NOT-AN-AUDIT.md, one of the four report files, says what the verdicts do and do not mean."
 )
 
 # Field names of every request model, used to keep free-form keys (tag names, parameter names) out of error paths.
@@ -295,12 +295,30 @@ def _for_markdown(decision: DecisionRecord, kept: DriftResult) -> tuple[Decision
     )
 
 
+def _spreadsheet_text(csv_text: str) -> str:
+    """The engine's CSV, made safe and readable where a spreadsheet opens it. The engine already guards a cell that
+    starts like a formula. Where the computer's list separator is a semicolon, a spreadsheet also starts a new cell
+    after every semicolon and line break inside a name, so those are guarded the same way, whatever quotes stand in
+    between (such a program drops them). The mark in front says the text is UTF-8; without it Excel garbles accented
+    letters."""
+    safe = ["\ufeff"]
+    starts_a_cell = False
+    for character in csv_text:
+        if starts_a_cell and character in "=+-@\t":
+            safe.append("'")
+        if character != '"':
+            starts_a_cell = character in ";\n\r"
+        safe.append(character)
+    return "".join(safe)
+
+
 def _files(decision: DecisionRecord, kept: DriftResult, disclosure: dict[str, Any]) -> dict[str, bytes]:
     texts = bundle(decision, kept)
     texts["report.md"] = bundle(*_for_markdown(decision, kept))["report.md"]
     report = json.loads(texts["report.json"])
     report["lab"] = {"edition": "lab", "callsAzure": False, "notAnAudit": NOT_AN_AUDIT_LINE, "listing": disclosure}
     texts["report.json"] = json.dumps(report, indent=2, sort_keys=True) + "\n"
+    texts["findings.csv"] = _spreadsheet_text(texts["findings.csv"])
     texts["report.md"] = texts["report.md"].rstrip("\n") + "\n" + _listing_paragraph(disclosure)
     return {name: text.encode("utf-8") for name, text in sorted(texts.items())}
 

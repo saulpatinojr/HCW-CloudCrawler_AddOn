@@ -114,6 +114,12 @@ def test_the_number_of_claims_is_bounded():
         {"parameters": {f"p{i}": 1 for i in range(11)}},
         {"parameters": {"p": {"nested": "object"}}},
         {"parameters": {"p": ["a list"]}},
+        {"parameters": {"patterns": ["hcw-*"]}},  # only `name-pattern` takes a list
+        {"detectorId": "name-pattern", "parameters": {"other": ["hcw-*"]}},
+        {"detectorId": "name-pattern", "parameters": {"patterns": ["hcw-*"] * 11}},
+        {"detectorId": "name-pattern", "parameters": {"patterns": ["*a" * 9]}},
+        {"detectorId": "name-pattern", "parameters": {"patterns": ["a" * 129]}},
+        {"detectorId": "name-pattern", "parameters": {"patterns": [1]}},
         {"expectation": {"property": "p", "operator": "in", "value": [{"an": "object"}]}},
         {"expectation": {"property": "p", "operator": "in", "value": [["nested"]]}},
         {"expectation": {"property": "p", "operator": "in", "value": ["v"] * 101}},

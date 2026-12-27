@@ -498,6 +498,7 @@
     $('f-verdict').addEventListener('change', renderFindings);
     $('download-md').addEventListener('click', function () { download('cloud-crawler-report.md', 'text/markdown', 'report.md'); });
     $('download-json').addEventListener('click', function () { download('cloud-crawler-report.json', 'application/json', 'report.json'); });
+    $('download-csv').addEventListener('click', function () { download('cloud-crawler-findings.csv', 'text/csv', 'findings.csv'); });
     $('copy-report').addEventListener('click', copyReport);
     $('delete').addEventListener('click', deleteNow);
   }
