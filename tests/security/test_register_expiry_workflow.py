@@ -423,6 +423,6 @@ def test_the_workflows_own_yq_expression_reads_the_real_register_on_mikefarah_yq
     )
     assert result.returncode == 0, result.stderr
     lines = result.stdout.splitlines()
-    assert len(lines) == 14
+    assert len(lines) == 16
     assert all(re.fullmatch(r"\d{4}-\d{2}-\d{2} CVE-\d{4}-\d+", line) for line in lines), lines
     assert "2027-01-15 CVE-2026-119586" in lines
