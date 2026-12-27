@@ -43,6 +43,16 @@ def test_the_pane_calls_only_the_labs_own_routes():
     assert "innerHTML" not in js and "outerHTML" not in js and "insertAdjacentHTML" not in js and "eval(" not in js
 
 
+def test_the_pane_offers_every_report_file_the_server_has():
+    from cloud_crawler_lab.routes.uploads import FILES
+
+    offered = dict(re.findall(r"download\('([\w.-]+)', '[\w/]+', '([\w.-]+)'\)", read("app.js")))
+    # NOT-AN-AUDIT.md is not a download: its text is on the page.
+    assert {file: name for name, file in offered.items()} == {
+        file: name for file, (_, name) in FILES.items() if file != "NOT-AN-AUDIT.md"
+    }
+
+
 def test_the_samples_the_pane_names_exist_and_are_served():
     js = read("app.js")
     names = set(re.findall(r"'((?:decision|sample)[\w-]*\.json)'", js))

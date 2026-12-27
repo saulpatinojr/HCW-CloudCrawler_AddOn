@@ -35,8 +35,11 @@ A decision file has a `title`, optional text fields (`context`, `decision`, `dec
 which resources it covers (`selector`: `resourceTypes`, `tagSelectors`, `nameGlobs`, `subscriptionIds`) and take
 `parameters` (for example `{"tag": "owner"}` for `tag-required`). The detectors are `zone-redundancy`,
 `public-access-disabled`, `private-endpoint-present`, `managed-identity`, `tag-required`, `sku-allowed`,
-`region-allowed`, `advisor-findings`, `retirement-exposure` and `policy-assignment-present`; the last three read Azure
-results this edition never receives, so they report `unknown`. The limits on lengths and counts are listed in
+`region-allowed`, `https-only`, `tls-minimum`, `customer-managed-key`, `type-allowed`, `name-pattern`,
+`advisor-findings`, `retirement-exposure` and `policy-assignment-present`; the last three read Azure results this edition
+never receives, so they report `unknown`. `https-only`, `tls-minimum` and `customer-managed-key` also report `unknown` for
+a Terraform file, which does not carry those settings into the rows. `name-pattern` takes the one parameter that is a
+list, up to 10 patterns with at most 8 `*` each: `{"patterns": ["app-*", "func-*"]}`. The limits on lengths and counts are listed in
 [the HTTP API](https://docs.hybridcloudworks.com/addons/cloud-crawler/api/#limits).
 
 ## Terraform files

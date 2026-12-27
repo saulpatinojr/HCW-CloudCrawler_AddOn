@@ -3,6 +3,9 @@ a tag value, a location. That text must not become Markdown or HTML there (an in
 route found it did: a newline then `# heading`, an image whose address is a tracking beacon, a `<script>`)."""
 
 import copy
+import csv
+import io
+import re
 
 import pytest
 
@@ -23,7 +26,7 @@ def upload(client, export, decision):
         name: client.get(f"/api/uploads/{body['uploadId']}/files/{name}", headers=headers) for name in body["files"]
     }
     assert all(r.status_code == 200 for r in files.values())
-    return files["report.md"].text, files["report.json"].text
+    return files["report.md"].text, files["report.json"].text, files["findings.csv"].content
 
 
 def evil_export():
@@ -37,7 +40,7 @@ def evil_export():
 def test_text_from_the_export_and_the_decision_cannot_become_markdown_or_html_in_the_report(client):
     decision = one_claim_decision(statement=EVIL)
     decision["title"] = "T\n# Injected title <img src=x onerror=alert(1)>"
-    markdown, report_json = upload(client, evil_export(), decision)
+    markdown, report_json, _ = upload(client, evil_export(), decision)
     lowered = markdown.lower()
     for raw in RAW_MARKERS:
         assert raw not in lowered, raw
@@ -49,11 +52,26 @@ def test_text_from_the_export_and_the_decision_cannot_become_markdown_or_html_in
 
 
 def test_the_report_still_names_the_resources_it_is_about(client):
-    markdown, _ = upload(
+    markdown, _, _ = upload(
         client, load_sample("sample-resource-graph.json"), load_sample("decision-zone-redundancy.json")
     )
     assert "hcw-sample-sql-01" in markdown and "hcw-sample-cosmos-prod-01" in markdown
     assert "Not an audit" in markdown, "the closing note is still there"
+
+
+def test_no_cell_of_the_spreadsheet_file_starts_a_formula_with_either_separator(client):
+    export = copy.deepcopy(load_sample("sample-resource-graph.json"))
+    export["data"][0]["id"] = "=1+1;=2+2;@SUM(1);-3;+4" + export["data"][0]["id"]
+    export["data"][0]["location"] = "a;=5+5"
+    _, _, data = upload(client, export, one_claim_decision(statement="@Größe;=6+6\n=7+7"))
+    assert data.startswith(b"\xef\xbb\xbf"), "without the mark Excel reads the file in the computer's old code page"
+    text = data.decode("utf-8-sig")
+    rows = list(csv.reader(io.StringIO(text)))
+    assert len({len(row) for row in rows}) == 1 and "Größe" in text and any("1+1" in row[3] for row in rows)
+    for row in rows:
+        for cell in row:
+            assert not cell.startswith(tuple("=+-@")), cell
+            assert not any(part.startswith(tuple("=+-@")) for part in re.split("[;\\r\\n]", cell)), cell
 
 
 @pytest.mark.parametrize(

@@ -42,6 +42,7 @@ router = APIRouter()
 FILES = {
     "report.md": ("text/markdown; charset=utf-8", "cloud-crawler-report.md"),
     "report.json": ("application/json", "cloud-crawler-report.json"),
+    "findings.csv": ("text/csv; charset=utf-8", "cloud-crawler-findings.csv"),
     "NOT-AN-AUDIT.md": ("text/markdown; charset=utf-8", "NOT-AN-AUDIT.md"),
 }
 MAX_TOKEN_LENGTH = 128

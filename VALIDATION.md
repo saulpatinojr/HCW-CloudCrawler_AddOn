@@ -845,3 +845,19 @@ no Docker daemon; uv 0.13.8 (through `uvx`) with uv-managed CPython 3.15.
 | The pinned reusable workflow accepts `guide-path` | yes, read | `addon-guide-check.yml` at `f6ab9569` declares the `guide-path` input |
 | `guide-drift.yml` on a real runner | **no**, CI only | the pull request runs it, because it changes the workflow file |
 | The site pages build | yes, in the website checkout | `mkdocs build --strict` with the new section added to a scratch copy of `mkdocs.yml`; recorded in the website pull request |
+
+## Run 2026-12-27 (engine `v0.4.0` adopted; the findings as a spreadsheet file)
+
+Pull request 164, opened by `core-update.yml`, adapted on its branch: `findings.csv` is served and has a button, and the
+parameter `patterns` of `name-pattern` may be a list. Toolchain: Windows 11, Python 3.15.2, the engine 0.4.0 wheel from
+`uv sync --frozen --all-packages` (uv 0.12.0; the lock was not regenerated).
+
+| Check | Executed here | Result |
+| --- | --- | --- |
+| The engine wheel | yes | sha256 `ab23f8758e20213a93106e30d5420357a3160007c723a5f77ccb8a598ebf0e14` in `uv.lock`, in the downloaded file and in GitHub's digest for the asset; `gh attestation verify` exit 0, signed by `publish-core.yml` at `refs/tags/v0.4.0` |
+| `ruff check .`, `ruff format --check .` | yes | `All checks passed!`, `92 files already formatted` |
+| `pytest` | yes, but not all of it can pass on Windows | everything this change touches passes. What fails here are tests that start `bash` (Windows finds another `bash` first) or need a file system that tells upper from lower case: `test_bump_core_pin.py`, `test_core_update_tag_shape.py`, `test_docs_governance.py` (2) and `test_register_expiry_workflow.py` (1). The pull request's `test` job on Linux is the check for those |
+| `python scripts/check-docs-governance.py` | yes | passes |
+| The pane in Edge, driven by Playwright against a local server with human verification off | yes, sample export and sample decision | the three buttons each save their file; `cloud-crawler-findings.csv` starts with the UTF-8 mark and holds 28 rows, the number the page lists; nothing overflows at 360 pixels wide |
+| `findings.csv` opened in Excel itself | **no** | the file is read back with Python's `csv` module only, with a comma and with a semicolon as the separator |
+| The image, its scan and its push; the lab host; the website's embedded pane | **no** | the image is built by this pull request's checks; the other parts come with a release |
