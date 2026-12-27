@@ -26,9 +26,9 @@ host); nothing under `packages/` had changed since commit `4ba5add`.
 
 | Question | Answer | How it was checked |
 | --- | --- | --- |
-| Has the App published a release? | **Yes: `v0.1.0`** (2026-10-26), **`v0.1.1`** (2026-11-04) and **`v0.2.0`** (2026-12-18, the engine pinned here; see the entries of 2026-12-18). `v0.1.0` and `v0.1.1` have three files each, named for their version: the wheel, the source archive and `cloud-crawler-core.cdx.json` (the software bill of materials). From `v0.2.0` on there is a fourth, `cloud_crawler_core-<version>.intoto.jsonl` (the provenance file). | `gh api repos/saulpatinojr/HCW-CloudCrawler_App/releases/tags/v0.2.0`, read on 2026-12-18 |
+| Has the App published a release? | **Yes: `v0.1.0`** (2026-10-26), **`v0.1.1`** (2026-11-04), **`v0.2.0`** (2026-12-18, the engine pinned here; see the entries of 2026-12-18), **`v0.2.1`** and **`v0.3.0`** (both 2026-12-26; see the entry of that date). `v0.1.0` and `v0.1.1` have three files each, named for their version: the wheel, the source archive and `cloud-crawler-core.cdx.json` (the software bill of materials). From `v0.2.0` on there is a fourth, `cloud_crawler_core-<version>.intoto.jsonl` (the provenance file). | `gh api repos/saulpatinojr/HCW-CloudCrawler_App/releases/tags/v0.2.0`, read on 2026-12-18; `gh release list` for the two newer ones, 2026-12-26 |
 | What does `core-update.yml` do today? | It reads the `# CORE_REF v0.2.0` line now in `pyproject.toml` and compares it with the App's latest release. At `v0.2.0` it reports "already at v0.2.0" and stops; when the App tags a newer release it opens the bump pull request, moving the pin and the version line of the engine's static metadata (marker `# CORE_METADATA`, see "First adoption", the paragraph after item 7) together. Since 2026-10-31 it does this in **two jobs**: `bump` runs the new engine through this edition's lint and tests with no secret; `pull-request` runs no project or engine code, regenerates `pyproject.toml` and `uv.lock` itself, refuses the first job's files unless they match exactly, and only then uses the App key (see the entry of 2026-10-31 below). | `.github/workflows/core-update.yml`; the first adoption added the line by hand (see "First adoption", done) |
-| Engine version in the App | `cloud-crawler-core` 0.2.0; the App edition is also 0.2.0 | Read from the `v0.2.0` tag (commit `cd47d78`) on 2026-12-18 |
+| Engine version in the App | `cloud-crawler-core` 0.3.0; the App edition is also 0.3.0 | Read from the `v0.3.0` tag on 2026-12-26 |
 | What this repository pins | **`cloud-crawler-core` 0.2.0**, by release-asset URL on one line of `pyproject.toml`, with the wheel's sha256 `19f48f6ea514db52ec7237590ae0c66ade0b29c3820682ac1e9fb1c9147a8730` recorded in `uv.lock` (pull request 138). On 2026-12-18 that sha256 matched the digest GitHub reports for the release asset. Its build provenance was **not** re-verified from the session that wrote this (the signing log's hosts were not reachable from there); the App's tag run verified it before publishing. Before pull request 138 the pin was 0.1.1 (sha256 `45a5def5…`, provenance verified with `gh attestation verify` on 2026-11-05). | `gh api .../releases/tags/v0.2.0` (asset digest) and the diff of pull request 138, 2026-12-18 |
 | Does the engine's log-word list match the lab's? | **No, and it is not copied any more.** The old copy of the engine's redaction module had drifted: ten words that only the lab logs (`session_opened`, `session_closed`, the five `turnstile_*` outcomes, `unsupported_media_type`, `arg-json`, `arg-csv`) are not in the engine's list. `security/redaction.py` is now a thin module: the engine's `scrub`, `VisitorDataError` and guard, plus those ten words. | `tests/security/test_engine_adoption.py` |
 | Compatible with this repository's pins? | **Yes, with the 0.2.0 wheel pinned here.** The engine 0.2.0 declares `Requires-Python: >=3.15.2,<3.16`, the same range this repository requires since 2026-11-14. It still requires only `pydantic>=2.14,<3`, and its code is the same as 0.1.1 apart from the version constant and one comment. Pull request 138's checks (lint, test, image, security) were green, and so was `main` after the merge. The earlier history of the Python floor is in the entries of 2026-11-03 and 2026-11-14 below. | `packages/cloud-crawler-core/pyproject.toml` at the `v0.2.0` tag; pull request 138's checks, 2026-12-18 |
@@ -36,11 +36,16 @@ host); nothing under `packages/` had changed since commit `4ba5add`.
 
 ## What changed
 
-### 2026-12-26: the App gains a web page, and the engine judges only what was read (not released yet)
+### 2026-12-26: the App gains a web page, and the engine judges only what was read (released as `v0.3.0`)
 
-Nothing to do here until the App tags its next release; `core-update.yml` then opens the usual pull request. Read this
-before merging it. The changes are in the App's branch `feat/web-page`.
+The App published [`v0.3.0`](https://github.com/saulpatinojr/HCW-CloudCrawler_App/releases/tag/v0.3.0) on
+2026-12-26 ([engine run](https://github.com/saulpatinojr/HCW-CloudCrawler_App/actions/runs/52059307546)).
+When this was written the same day, this repository still pinned `v0.2.0` and the bump pull request was not open yet: the
+last scheduled run of `core-update.yml` was before the release. A later run (every six hours) should open it. Read this
+before merging it.
 
+- **The pull request goes from `v0.2.0` straight to `v0.3.0`.** `v0.2.1`, published earlier the same day,
+  changed only the version number in the engine; its fix is in the App's own Azure reading.
 - **The web page is the App's own.** It is served by the App's program, not by the engine, and nothing of it reaches this
   edition. The website keeps framing this edition's pane.
 - **The three observation detectors answer `unknown` more often** (`advisor-findings`, `retirement-exposure`,
