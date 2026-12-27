@@ -37,6 +37,15 @@ host); nothing under `packages/` had changed since commit `4ba5add`.
 
 ## What changed
 
+### 2026-12-27: the engine guards `findings.csv` for semicolon computers itself (not released yet)
+
+- [App pull request 146](https://github.com/saulpatinojr/HCW-CloudCrawler_App/pull/146) makes the engine put an apostrophe in front of text that would start a
+  formula after a semicolon, a line break or a tab inside a name, not only at the start of a cell. It arrives with the
+  engine release after `v0.4.0`.
+- **Nothing to do here, before or after that release.** `_spreadsheet_text` in `analysis.py` already guards semicolons and
+  line breaks, and adds nothing where the engine has put an apostrophe. Keep it: it also adds the UTF-8 mark, which the
+  engine does not. The tests here that read `findings.csv` passed with the changed engine on 2026-12-27.
+
 ### 2026-12-27: release 0.4.0 of this edition is prepared (nothing new upstream)
 
 - Nothing changed upstream since the App's `v0.4.0`, which is pinned here (entry below). This repository's release pull
