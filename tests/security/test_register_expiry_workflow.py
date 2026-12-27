@@ -332,7 +332,7 @@ def test_nothing_due_exits_0_and_opens_nothing(tmp_path):
 
 @needs_bash
 def test_the_real_register_is_not_due_today_and_opens_nothing(tmp_path):
-    # The four SQLite entries expire 2027-01-15, eleven days after the stand-in's limit.
+    # The six SQLite entries expire 2027-01-15, eleven days after the stand-in's limit.
     code, log, calls, _ = _run(tmp_path, REGISTER.read_text(encoding="utf-8"))
     assert code == 0, log
     assert calls == []

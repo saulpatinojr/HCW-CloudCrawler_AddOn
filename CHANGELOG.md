@@ -11,6 +11,12 @@ once, merge one before rebasing the next.
 
 ## [Unreleased]
 
+### Security
+
+- Two new flaws in SQLite's full-text search, CVE-2026-154739 and CVE-2026-154740, are reviewed and accepted until
+  2027-01-15 in `.trivyignore.yaml`. SQLite comes with the base image, has no fixed Debian package yet, and is not used by
+  the lab; a test fails if the lab's own source starts to use it.
+
 ## [0.4.0] - 2026-12-27
 
 The first release since `v0.3.0` that changes what a visitor gets. The findings can be downloaded as a spreadsheet file, a
