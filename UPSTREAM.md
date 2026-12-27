@@ -36,6 +36,28 @@ host); nothing under `packages/` had changed since commit `4ba5add`.
 
 ## What changed
 
+### 2026-12-26: the App gains a web page, and the engine judges only what was read (not released yet)
+
+Nothing to do here until the App tags its next release; `core-update.yml` then opens the usual pull request. Read this
+before merging it. The changes are in the App's branch `feat/web-page`.
+
+- **The web page is the App's own.** It is served by the App's program, not by the engine, and nothing of it reaches this
+  edition. The website keeps framing this edition's pane.
+- **The three observation detectors answer `unknown` more often** (`advisor-findings`, `retirement-exposure`,
+  `policy-assignment-present`). They read only Azure MCP results, which this edition does not collect, so a visitor's
+  uploads are judged as before. Ids, versions, parameters and expectations are the same. What is now `unknown` instead
+  of `supported`: a subscription in scope with no answer, an answer marked `truncated`, a question the query did not
+  ask, a retirement window longer than the query looked ahead, and a recommendation without a known status.
+- **Other changes in the same detectors:** of a collection run's answers only the newest to each question counts; a
+  recommendation two records carry is counted once; and `policy-assignment-present` finds an assignment at a management
+  group, and one at the subscription when the decision names resource groups.
+- **`InMemoryLedger.record` keeps one open proposal per contradicted claim.** Evaluating again updates it (same id, new
+  evidence ids) instead of adding a copy. Nothing in this repository's `src/` uses that ledger today.
+- **Tool schemas in the App, additions only:** `drift_list` takes `latestOnly` and answers with `evaluatedAt`, `summary`
+  and `byClaim`; `review_decide` takes `seenEvidenceIds`. The App's tool layer is not part of the engine, so copy them only
+  if this edition wants them.
+- **The next App decision record is 0011**; 0009 (open to listed addresses) and 0010 (the web page) are on the site.
+
 ### 2026-12-21: this repository's own documentation moved to the HCW documentation site (no upstream change)
 
 - **Not an upstream change; recorded here because this file moved.** The owner approved on 2026-12-21 moving the
