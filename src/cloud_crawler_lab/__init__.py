@@ -1,4 +1,4 @@
 """Cloud Crawler lab edition: the credential-free AddOn the website frames and hands evidence to."""
 
-__version__ = "0.3.4"
+__version__ = "0.4.0"
 ADDON_ID = "cloud-crawler"

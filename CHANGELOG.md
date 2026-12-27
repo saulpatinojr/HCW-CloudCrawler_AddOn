@@ -11,6 +11,13 @@ once, merge one before rebasing the next.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-27
+
+The first release since `v0.3.0` that changes what a visitor gets. The findings can be downloaded as a spreadsheet file, a
+decision can use five more rules, and the engine moves from `cloud-crawler-core` 0.1.1, which the published `v0.3.4`
+image carries, to 0.4.0, so the same upload can get a different answer (see "Changed"). The image is built on a newer
+build of its base. Publishing the image is the tag `v0.4.0`, which is the owner's call and is not part of this change.
+
 ### Security
 
 - **`starlette` moves from 1.10.0 to 1.11.2** (reported by a third-party dependency scanner on 2026-12-21). 1.11.2
@@ -23,11 +30,18 @@ once, merge one before rebasing the next.
 
 ### Changed
 
-- **The engine moves from `cloud-crawler-core` 0.2.0 to 0.4.0** (the App's release
+- **The engine moves to `cloud-crawler-core` 0.4.0** (the App's release
   [v0.4.0](https://github.com/saulpatinojr/HCW-CloudCrawler_App/releases/tag/v0.4.0), pull request
-  [164](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/pull/164)). The same upload can now get a different
+  [164](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/pull/164)), from 0.2.0 on `main` and 0.1.1 in the
+  published image; 0.2.0 changed no engine code. The same upload can now get a different
   answer: a rule over a Resource Graph export that Azure cut short says `unknown` for the part that is missing; a
-  subscription the decision names and no file describes gives an `unknown`; and name filters ignore letter case. [`UPSTREAM.md`](UPSTREAM.md) lists every change.
+  subscription the decision names and no file describes gives an `unknown`; and name filters ignore letter case.
+  [`UPSTREAM.md`](UPSTREAM.md) lists every change.
+- **The base image is a newer build of `python:3.15.3-slim-trixie`** (`sha256:0f67aa500f18…`, pull request
+  [159](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/pull/159), which followed the website's pin), in place of `sha256:b70a7fb3e60c…`.
+- **Packages in the image:** fastapi 0.167.0 to 0.168.3, uvicorn 0.56.0 to 0.58.0 and opentelemetry-api 1.46.1 to 1.46.2,
+  besides starlette above. For development only: ruff 0.17.7 to 0.17.8, filelock, markdown-it-py, platformdirs,
+  pyparsing and urllib3.
 
 ### Added
 
@@ -90,16 +104,15 @@ once, merge one before rebasing the next.
   `tests/security/test_publish_images_release_guard.py` requires it in both workflows.
 - **The "not an audit" line no longer speaks of a bundle.** The line at the top of every result read "Not an audit.
   See NOT-AN-AUDIT.md in this bundle for what the verdicts do and do not mean." This tool has no bundle to download:
-  a result carries three separate report files (`report.md`, `report.json` and `NOT-AN-AUDIT.md`), each fetched by
+  a result carries separate report files, `NOT-AN-AUDIT.md` among them, each fetched by
   name, and the pane shows the text of `NOT-AN-AUDIT.md` under **What "not an audit" means**. The line now reads "Not
-  an audit. NOT-AN-AUDIT.md, one of the three report files, says what the verdicts do and do not mean." It is one
+  an audit. NOT-AN-AUDIT.md, one of the four report files, says what the verdicts do and do not mean." It is one
   constant (`NOT_AN_AUDIT_LINE` in `src/cloud_crawler_lab/analysis.py`), so the same words change in the four places
   that carry it: the pane's banner, the `notice` of the upload answer and `notAnAudit.line` of the full result, the last
   line of `report.md`, and `lab.notAnAudit` in `report.json`. The note is as strong as before and is still in every
   result; no test needed changing, because none held the old phrase. The text of `NOT-AN-AUDIT.md` itself comes from
-  the engine and still begins "This bundle is produced by"; that is changed upstream, not here. **The live tool keeps
-  the old line until the next release:** the website shows the published image, and a new image is published only when
-  the owner cuts the next version tag. This entry does not change the version.
+  the engine and still begins "This bundle is produced by"; that is changed upstream, not here. The live tool
+  shows the new line once the website runs the image of this release.
 - **`docs/website-integration/integration-guide.md` says which image the website pins today.** "Where it stands" was
   dated 2026-11-05 and said the website's lab-host row pinned `v0.3.0`. Read again on 2026-12-17, the row pins
   `v0.3.4`; the paragraph and the Image row of the Identity table now say so, with the earlier pins and their dates
