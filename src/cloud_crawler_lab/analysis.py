@@ -298,12 +298,18 @@ def _for_markdown(decision: DecisionRecord, kept: DriftResult) -> tuple[Decision
 def _spreadsheet_text(csv_text: str) -> str:
     """The engine's CSV, made safe and readable where a spreadsheet opens it. The engine already guards a cell that
     starts like a formula. Where the computer's list separator is a semicolon, a spreadsheet also starts a new cell
-    after every semicolon and line break inside a name, so those are guarded the same way. The mark in front says the
-    text is UTF-8; without it Excel garbles accented letters."""
-    for start in ";\n\r":
-        for sign in "=+-@\t":
-            csv_text = csv_text.replace(f"{start}{sign}", f"{start}'{sign}")
-    return "\ufeff" + csv_text
+    after every semicolon and line break inside a name, so those are guarded the same way, whatever quotes stand in
+    between (such a program drops them). The mark in front says the text is UTF-8; without it Excel garbles accented
+    letters."""
+    safe = ["\ufeff"]
+    starts_a_cell = False
+    for character in csv_text:
+        if starts_a_cell and character in "=+-@\t":
+            safe.append("'")
+        if character != '"':
+            starts_a_cell = character in ";\n\r"
+        safe.append(character)
+    return "".join(safe)
 
 
 def _files(decision: DecisionRecord, kept: DriftResult, disclosure: dict[str, Any]) -> dict[str, bytes]:

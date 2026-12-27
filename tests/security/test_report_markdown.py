@@ -63,15 +63,19 @@ def test_no_cell_of_the_spreadsheet_file_starts_a_formula_with_either_separator(
     export = copy.deepcopy(load_sample("sample-resource-graph.json"))
     export["data"][0]["id"] = "=1+1;=2+2;@SUM(1);-3;+4" + export["data"][0]["id"]
     export["data"][0]["location"] = "a;=5+5"
-    _, _, data = upload(client, export, one_claim_decision(statement="@Größe;=6+6\n=7+7"))
+    export["data"][1]["location"] = 'b;"=1+8;c'
+    export["data"][2]["location"] = 'd\n""=1+9;e'
+    statement = '@Größe;=6+6\n=7+7;"=8+8;""\t=9+9'
+    _, _, data = upload(client, export, one_claim_decision(statement=statement))
     assert data.startswith(b"\xef\xbb\xbf"), "without the mark Excel reads the file in the computer's old code page"
     text = data.decode("utf-8-sig")
     rows = list(csv.reader(io.StringIO(text)))
     assert len({len(row) for row in rows}) == 1 and "Größe" in text and any("1+1" in row[3] for row in rows)
-    for row in rows:
+    # read again as a computer with semicolon-separated lists reads it: other cells, and quotes that no longer pair up
+    for row in rows + list(csv.reader(io.StringIO(text), delimiter=";")):
         for cell in row:
-            assert not cell.startswith(tuple("=+-@")), cell
-            assert not any(part.startswith(tuple("=+-@")) for part in re.split("[;\\r\\n]", cell)), cell
+            assert not cell.startswith(tuple("=+-@\t")), cell
+            assert not any(part.lstrip('"').startswith(tuple("=+-@\t")) for part in re.split("[;\\r\\n]", cell)), cell
 
 
 @pytest.mark.parametrize(

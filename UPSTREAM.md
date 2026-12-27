@@ -61,7 +61,8 @@ entry about `v0.3.0` below applies as well. Read both before merging it. The cha
 - **Verdicts that change for the same upload:**
     - A Resource Graph export that Azure cut short is marked `truncated`, and a rule over it says that part is `unknown`.
     - A subscription in the decision's scope that no evidence describes gives an `unknown` instead of nothing.
-    - A payload nested more than 100 levels deep is refused (`too_large`) for every kind, not only Terraform.
+    - A payload nested more than 100 levels deep is refused (`too_large`) for every kind, not only Terraform. This
+      edition never gets there: it refuses anything deeper than 64 levels first (`too_complex`).
     - Name filters in a scope ignore letter case.
 - **Evidence from `group_resource_list`** (Azure MCP) gives resources with a name, type and region only. Rules about
   settings do not judge them, and a resource that a later whole reading of its subscription lacks no longer counts. This edition collects nothing from Azure, so it does not meet them.

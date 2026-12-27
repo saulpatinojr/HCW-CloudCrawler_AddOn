@@ -27,8 +27,7 @@ once, merge one before rebasing the next.
   [v0.4.0](https://github.com/saulpatinojr/HCW-CloudCrawler_App/releases/tag/v0.4.0), pull request
   [164](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/pull/164)). The same upload can now get a different
   answer: a rule over a Resource Graph export that Azure cut short says `unknown` for the part that is missing; a
-  subscription the decision names and no file describes gives an `unknown`; name filters ignore letter case; and a file
-  nested more than 100 levels deep is refused. [`UPSTREAM.md`](UPSTREAM.md) lists every change.
+  subscription the decision names and no file describes gives an `unknown`; and name filters ignore letter case. [`UPSTREAM.md`](UPSTREAM.md) lists every change.
 
 ### Added
 

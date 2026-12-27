@@ -133,8 +133,10 @@ def test_a_decision_may_name_the_rules_that_came_with_engine_0_4(client, detecto
     [claim] = created.json()["claims"]
     judged = claim["contradicted"] + claim["supported"]
     assert claim["detectorId"] == detector and judged + claim["unknown"] > 0
+    if detector != "customer-managed-key":  # the sample says nothing about keys
+        assert judged > 0
     if detector in ("type-allowed", "name-pattern"):  # every row carries a type and a name
-        assert judged > 0 and claim["unknown"] == 0
+        assert claim["unknown"] == 0
 
 
 def test_an_export_that_azure_cut_short_leaves_part_of_the_answer_unknown(client):
