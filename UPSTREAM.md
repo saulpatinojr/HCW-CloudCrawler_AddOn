@@ -27,9 +27,9 @@ host); nothing under `packages/` had changed since commit `4ba5add`.
 
 | Question | Answer | How it was checked |
 | --- | --- | --- |
-| Has the App published a release? | **Yes: `v0.1.0`** (2026-10-26), **`v0.1.1`** (2026-11-04), **`v0.2.0`** (2026-12-18; see the entries of 2026-12-18), **`v0.2.1`** and **`v0.3.0`** (both 2026-12-26) and **`v0.4.0`** (2026-12-27, the engine pinned here; see the entries of 2026-12-26). `v0.1.0` and `v0.1.1` have three files each, named for their version: the wheel, the source archive and `cloud-crawler-core.cdx.json` (the software bill of materials). From `v0.2.0` on there is a fourth, `cloud_crawler_core-<version>.intoto.jsonl` (the provenance file). | `gh api repos/saulpatinojr/HCW-CloudCrawler_App/releases/tags/v0.2.0`, read on 2026-12-18; `gh release list` for `v0.2.1` and `v0.3.0`, 2026-12-26; `gh release view v0.4.0`, 2026-12-27 |
+| Has the App published a release? | **Yes: `v0.1.0`** (2026-10-26), **`v0.1.1`** (2026-11-04), **`v0.2.0`** (2026-12-18; see the entries of 2026-12-18), **`v0.2.1`** and **`v0.3.0`** (both 2026-12-26), **`v0.4.0`** (2026-12-27, the engine pinned here; see the entries of 2026-12-26) and **`v0.4.1`** (2026-12-27, fixes only). `v0.1.0` and `v0.1.1` have three files each, named for their version: the wheel, the source archive and `cloud-crawler-core.cdx.json` (the software bill of materials). From `v0.2.0` on there is a fourth, `cloud_crawler_core-<version>.intoto.jsonl` (the provenance file). | `gh api repos/saulpatinojr/HCW-CloudCrawler_App/releases/tags/v0.2.0`, read on 2026-12-18; `gh release list` for `v0.2.1` and `v0.3.0`, 2026-12-26; `gh release view v0.4.0`, 2026-12-27 |
 | What does `core-update.yml` do today? | It reads the `# CORE_REF v0.4.0` line now in `pyproject.toml` and compares it with the App's latest release. At `v0.4.0` it reports "already at v0.4.0" and stops; when the App tags a newer release it opens the bump pull request, moving the pin and the version line of the engine's static metadata (marker `# CORE_METADATA`, see "First adoption", the paragraph after item 7) together. Since 2026-10-31 it does this in **two jobs**: `bump` runs the new engine through this edition's lint and tests with no secret; `pull-request` runs no project or engine code, regenerates `pyproject.toml` and `uv.lock` itself, refuses the first job's files unless they match exactly, and only then uses the App key (see the entry of 2026-10-31 below). | `.github/workflows/core-update.yml`; the first adoption added the line by hand (see "First adoption", done) |
-| Engine version in the App | `cloud-crawler-core` 0.4.0; the App edition is also 0.4.0 | Read from the `v0.4.0` tag on 2026-12-27 |
+| Engine version in the App | `cloud-crawler-core` 0.4.1; the App edition is also 0.4.1 | Read from the `v0.4.1` tag on 2026-12-27 |
 | What this repository pins | **`cloud-crawler-core` 0.4.0**, by release-asset URL on one line of `pyproject.toml`, with the wheel's sha256 `ab23f8758e20213a93106e30d5420357a3160007c723a5f77ccb8a598ebf0e14` recorded in `uv.lock` (pull request 164). On 2026-12-27 that sha256 matched the digest GitHub reports for the release asset, and `gh attestation verify` accepted the wheel's signed build proof. Before it, 0.2.0 (sha256 `19f48f6e…`, pull request 138) and 0.1.1 (sha256 `45a5def5…`). | `gh release view v0.4.0` (asset digest), `gh attestation verify` and `uv.lock`, 2026-12-27 |
 | Does the engine's log-word list match the lab's? | **No, and it is not copied any more.** The old copy of the engine's redaction module had drifted: ten words that only the lab logs (`session_opened`, `session_closed`, the five `turnstile_*` outcomes, `unsupported_media_type`, `arg-json`, `arg-csv`) are not in the engine's list. `security/redaction.py` is now a thin module: the engine's `scrub`, `VisitorDataError` and guard, plus those ten words. | `tests/security/test_engine_adoption.py` |
 | Compatible with this repository's pins? | **Yes, with the 0.4.0 wheel pinned here**, once this edition served the fourth report file (the entry below). The engine 0.4.0 still requires Python `>=3.15.2,<3.16` and only `pydantic>=2.14,<3`. The earlier history of the Python floor is in the entries of 2026-11-03 and 2026-11-14 below. | The wheel's metadata, and pull request 164's checks, 2026-12-27 |
@@ -37,12 +37,12 @@ host); nothing under `packages/` had changed since commit `4ba5add`.
 
 ## What changed
 
-### 2026-12-27: the engine guards `findings.csv` for semicolon computers itself (not released yet)
+### 2026-12-27: the engine guards `findings.csv` for semicolon computers itself (released as `v0.4.1`)
 
 - [App pull request 146](https://github.com/saulpatinojr/HCW-CloudCrawler_App/pull/146) makes the engine put an apostrophe in front of text that would start a
-  formula after a semicolon, a line break or a tab inside a name, not only at the start of a cell. It arrives with the
-  engine release after `v0.4.0`.
-- **Nothing to do here, before or after that release.** `_spreadsheet_text` in `analysis.py` already guards semicolons and
+  formula after a semicolon, a line break or a tab inside a name, not only at the start of a cell. The App
+  published it in [`v0.4.1`](https://github.com/saulpatinojr/HCW-CloudCrawler_App/releases/tag/v0.4.1) on 2026-12-27; it is the engine's only change since `v0.4.0`.
+- `core-update.yml` looks every six hours and opens the usual pull request for `v0.4.1`. **Nothing has to change here for it.** `_spreadsheet_text` in `analysis.py` already guards semicolons and
   line breaks, and adds nothing where the engine has put an apostrophe. Keep it: it also adds the UTF-8 mark, which the
   engine does not. The tests here that read `findings.csv` passed with the changed engine on 2026-12-27.
 
