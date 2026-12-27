@@ -37,6 +37,12 @@ host); nothing under `packages/` had changed since commit `4ba5add`.
 
 ## What changed
 
+### 2026-12-27: release 0.4.0 of this edition is prepared (nothing new upstream)
+
+- Nothing changed upstream since the App's `v0.4.0`, which is pinned here (entry below). This repository's release pull
+  request moves its own version to `0.4.0` (`pyproject.toml`, `__version__`, `uv.lock`) and folds the changelog. That
+  both versions read 0.4.0 is a coincidence. It is the first image with an engine newer than 0.1.1.
+
 ### 2026-12-26: five more rules, a fourth report file, and records that can be kept (released as `v0.4.0`)
 
 The App published [`v0.4.0`](https://github.com/saulpatinojr/HCW-CloudCrawler_App/releases/tag/v0.4.0) on 2026-12-27.

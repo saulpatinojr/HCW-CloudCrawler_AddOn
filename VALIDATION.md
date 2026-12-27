@@ -862,3 +862,17 @@ parameter `patterns` of `name-pattern` may be a list. Toolchain: Windows 11, Pyt
 | The pane in Edge, driven by Playwright against a local server with human verification off | yes, sample export and sample decision | the three buttons each save their file; `cloud-crawler-findings.csv` starts with the UTF-8 mark and holds 28 rows, the number the page lists; nothing overflows at 360 pixels wide |
 | `findings.csv` opened in Excel itself | **no** | the file is read back with Python's `csv` module only, with a comma and with a semicolon as the separator |
 | The image, its scan and its push; the lab host; the website's embedded pane | **no** | the image is built by this pull request's checks; the other parts come with a release |
+
+## Run 2026-12-27 (release 0.4.0 prepared)
+
+This run prepares the version and publishes nothing. Toolchain: Windows 11, Python 3.15.2, uv 0.13.8 through `uvx`.
+
+| Check | Executed here | Result |
+| --- | --- | --- |
+| The version in `pyproject.toml`, `uv.lock` (the `cloud-crawler-lab` entry) and `__version__` | yes | all `0.4.0`; `uvx uv@0.13.8 lock` changed one line of the lock, and `uv lock --check` passes |
+| `python scripts/check_release_version.py`, then `--rehearse` | yes | `release version consistent: 0.4.0`, then `release version consistent: 0.4.0, tag v0.4.0`. The rehearsal ran before the commit, while `HEAD` was still `origin/main` |
+| `ruff check .`, `ruff format --check .`, the docs check | yes | all pass |
+| `pytest` | yes, with the Windows limits named in the run before this one | everything passes but the same tests that need Linux; the pull request's `test` job runs them |
+| Image build, Trivy scan, the publish dry run | **no**, after the merge | CI's `image` job builds the image on the pull request; the manual run of `publish-images.yml` on the merge commit builds and scans it and pushes nothing |
+| Push, provenance, SBOM, attestation, digest | **no**, CI on a `v*` tag only | the tag `v0.4.0` is the owner's call |
+| The website's lab-host row and the lab host | **no** | the row moves to the new digest in a website pull request after the tag, and the host follows with the owner's playbook run |
