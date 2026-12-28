@@ -1,25 +1,41 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-app="cloudcrawler" data-shell="pane">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>Cloud Crawler (lab edition)</title>
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/theme.css">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 <main>
   <header class="bar">
-    <div>
-      <h1>Cloud Crawler</h1>
-      <span class="badge">Lab edition · no cloud connectivity by design</span>
-      <span class="badge">Not production</span>
+    <div class="brand">
+      <img src="/logo.svg" alt="Hybrid Cloud Works" width="56" height="56">
+      <div>
+        <h1>Cloud Crawler</h1>
+        <span class="badge">Lab edition · no cloud connectivity by design</span>
+        <span class="badge">Not production</span>
+      </div>
     </div>
     <div>
       <span class="badge status" id="status" aria-live="polite">Checking…</span>
     </div>
   </header>
+
+  <nav class="places" aria-label="Places">
+    <img class="home" src="/logo.svg" alt="" width="64" height="64">
+    <ul>
+      <li><a href="#step-evidence"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg></span>Evidence</a></li>
+      <li><a href="#step-decision"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H3zM21 5h-6a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h6z"/></svg></span>Decision</a></li>
+      <li><a href="#step-summary"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg></span>Result</a></li>
+      <li><a href="#step-findings"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3zM12 9v5M12 16.5v.5"/></svg></span>Findings</a></li>
+      <li><a href="#step-proposals"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span>Review notes</a></li>
+      <li><a href="#step-actions"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg></span>Report</a></li>
+    </ul>
+  </nav>
 
   <p class="notice" id="notice">
     This tool works only on evidence you give it: an export of your resource inventory, or a Terraform state or plan.
@@ -149,5 +165,6 @@
   <footer class="small">Nothing here is production. This project is not affiliated with the authors of the frameworks it cites. Not an audit.</footer>
 </main>
 <script src="/app.js"></script>
+<script src="/places.js"></script>
 </body>
 </html>
