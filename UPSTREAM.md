@@ -37,6 +37,13 @@ host); nothing under `packages/` had changed since commit `4ba5add`.
 
 ## What changed
 
+### 2026-12-28: release 0.5.0 of this edition is prepared (nothing new upstream to adopt)
+
+- The App's `v0.4.1` is still its newest release and is pinned here. This repository's release pull request moves its own
+  version to `0.5.0` (`pyproject.toml`, `__version__`, `uv.lock`) and folds the changelog.
+- The App's own `0.5.0` is prepared on the same day. It changes the App's web page and no engine code, so nothing here waits
+  for it. `core-update.yml` opens the usual pull request once it is published.
+
 ### 2026-12-27: the engine guards `findings.csv` for semicolon computers itself (released as `v0.4.1`)
 
 - [App pull request 146](https://github.com/saulpatinojr/HCW-CloudCrawler_App/pull/146) makes the engine put an apostrophe in front of text that would start a

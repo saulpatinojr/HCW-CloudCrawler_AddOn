@@ -877,3 +877,17 @@ This run prepares the version and publishes nothing. Toolchain: Windows 11, Pyth
 | Push, provenance, SBOM, attestation, digest | yes, in CI, tag `v0.4.0` (the owner approved it) | [run 52077867268](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/actions/runs/52077867268): index digest `sha256:661fd29491a293822fc10d6abef49ad82b042f1b86eb0d26098330e38351a233`, the same in Docker Hub's tag record; `gh attestation verify` exit 0 |
 | The published image, pulled by digest and run read-only without capabilities | yes, Docker Desktop, then removed | health answers `0.4.0`; in Edge the three downloads arrive |
 | The website's lab-host row and the lab host | **no** | the row moves to the new digest in a website pull request after the tag, and the host follows with the owner's playbook run |
+
+## Run 2026-12-28 (release 0.5.0 prepared)
+
+This run prepares the version and publishes nothing. "Here" is a Linux cloud session with no Docker daemon, Python 3.15 and uv.
+
+| Check | Executed here | Result |
+| --- | --- | --- |
+| `make lint` (ruff, the generated page or catalog, the version check) and `uv lock --check` | yes | all pass |
+| `uv run python scripts/check_release_version.py --rehearse` | yes | `release version consistent: 0.5.0, tag v0.5.0` |
+| `uv run python scripts/check-docs-governance.py` | yes | passes |
+| `uv run pytest -q` | yes | 1980 passed, 1 skipped |
+| The browser tests, the image build and its scan | **no** | the pull request's own jobs run them |
+| Push, provenance, SBOM, attestation, digest | **no**, CI on a `v*` tag only | the tag `v0.5.0` is the owner's call |
+| The website's lab-host row and the lab host | **no** | the row moves to the new digest in a website pull request after the tag |

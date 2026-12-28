@@ -141,7 +141,7 @@ only).
 
 The published image is `docker.io/hybridcloudworks/img-cc-lab-addon`, built from `infrastructure/docker/Dockerfile`.
 The website pins it by digest and serves it at `https://cloud-crawler.lab.hybridcloudworks.com`. The current release is
-**0.4.0** ([CHANGELOG.md](CHANGELOG.md) has every version, and the
+**0.5.0** ([CHANGELOG.md](CHANGELOG.md) has every version, and the
 [operations runbook](https://docs.hybridcloudworks.com/addons/cloud-crawler/runbook/) has the release steps).
 
 ## Integration with the website
