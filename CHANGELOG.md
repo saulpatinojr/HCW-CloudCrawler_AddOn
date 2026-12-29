@@ -11,6 +11,12 @@ once, merge one before rebasing the next.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-28
+
+The pane gets the look that the Hybrid Cloud Works website and every HCW app now share: the Raincloud logo, Cloud Crawler's own
+green and the Figtree font. The engine moves to `cloud-crawler-core` 0.4.1, and no verdict changes. Publishing the image is the
+tag `v0.5.0`, which is the owner's call and is not part of this change.
+
 ### Changed
 
 - **The pane has the new HCW app look.** Cloud Crawler's own color (green), the Raincloud logo, the Figtree font and a row of
@@ -22,6 +28,8 @@ once, merge one before rebasing the next.
 - The engine moves from `cloud-crawler-core` 0.4.0 to 0.4.1. It guards `findings.csv` itself against text that a
   spreadsheet would run as a formula after a semicolon or a line break, which this edition already did, and now also
   after a tab. No verdict changes.
+
+- The lab's libraries move to `fastapi` 0.168.4, `filelock` 4.7.0 and `pygments` 2.21.1.
 
 ### Security
 
