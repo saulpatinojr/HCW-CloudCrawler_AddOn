@@ -11,6 +11,13 @@ once, merge one before rebasing the next.
 
 ## [Unreleased]
 
+### Changed
+
+- **The README pictures have the new HCW app look.** The banner (`.github/assets/banner.svg`) is redrawn in Cloud
+  Crawler's own green, with the Raincloud logo and the Figtree lettering, and it follows the reader's light or dark
+  setting. The sample-result picture shows today's pane with the same built-in sample and the same numbers as before.
+  The banner's description and the badge colors follow. No behavior changes.
+
 ## [0.5.0] - 2026-12-28
 
 The pane gets the look that the Hybrid Cloud Works website and every HCW app now share: the Raincloud logo, Cloud Crawler's own

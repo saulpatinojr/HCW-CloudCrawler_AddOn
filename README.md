@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/banner.svg" width="100%" alt="Cloud Crawler lab edition banner: a &quot;Lab edition&quot; pill, the product name and the line &quot;Hand it evidence. It never fetches, and forgets in two hours.&quot; beside a small network of amber nodes on a dark grid, with the Hybrid Cloud Works wordmark.">
+  <img src=".github/assets/banner.svg" width="100%" alt="Cloud Crawler lab edition banner in the app's own green: the Hybrid Cloud Works logo and name, a 'Lab edition' pill, the product name and the words 'Hand it evidence. It never fetches, and forgets in two hours', beside a decision with three claims, two that hold and one that does not. It has a light and a dark version.">
 </p>
 
 # HCW Cloud Crawler, AddOn (lab edition)
@@ -8,7 +8,7 @@
 [![security](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/actions/workflows/security.yml/badge.svg)](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/actions/workflows/security.yml)
 [![CodeQL](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/actions/workflows/codeql.yml/badge.svg)](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/actions/workflows/codeql.yml)
 ![Python 3.15](https://img.shields.io/badge/python-3.15-3776AB)
-![no cloud connectivity by design](https://img.shields.io/badge/cloud%20connectivity-none%20by%20design-F59E0B)
+![no cloud connectivity by design](https://img.shields.io/badge/cloud%20connectivity-none%20by%20design-37652D)
 ![status: not production](https://img.shields.io/badge/status-not%20production-94A3B8)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
