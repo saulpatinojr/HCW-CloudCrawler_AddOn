@@ -160,6 +160,46 @@ The contract is the website's AddOn integration standard; this repository follow
 exists on each side, and how the website's row was switched to `available`, is in the integration guide,
 [`INTEGRATION.md`](INTEGRATION.md).
 
+<details>
+<summary><strong>Releases, and what to do if one stops half-way</strong></summary>
+
+A `vX.Y.Z` tag runs `publish-images.yml`, which builds the image, proves the edition boundary inside it, scans it,
+pushes `docker.io/hybridcloudworks/img-cc-lab-addon` and attests it. The tag is the owner's step. The steps are under
+"Releasing a version" in the [operations runbook](https://docs.hybridcloudworks.com/addons/cloud-crawler/runbook/).
+
+**If a release stops half-way, or someone presses Re-run jobs.** A published version never changes: the website's lab
+host uses the image by its digest (the fingerprint of the image), and every build applies Debian's security updates,
+so a second build of the same commit is a different image. So before it builds anything, `publish-images.yml` asks
+Docker Hub whether the image tag `vX.Y.Z` already exists, in a step named "This version is not already published"
+(`scripts/refuse-published-tag.sh`). The image is pushed without a tag first and gets its `vX.Y.Z` tag last, after the
+attestation (the signed record of where the image was built), so a run that stops earlier leaves no version tag.
+
+If the answer is yes, the step is red and says "this version is already published; nothing was changed". If it cannot
+get an answer (Docker Hub did not reply, or replied with an error), the step is also red and says "could not tell": it
+never guesses. A run started by hand (**Run workflow**) is only allowed on `main`, and it never pushes. Only a tag of
+the form `vX.Y.Z` starts the workflow.
+
+The check protects versions released from the commit that added it onward. A re-run uses the workflow as it was when
+the run first started, so the older release runs do not have it: do not press **Re-run jobs** on
+[v0.3.3](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/actions/runs/47458545948) (until 4 January 2027),
+[v0.3.4](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/actions/runs/49744801121) (until 15 January 2027),
+[v0.4.0](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/actions/runs/52077867268) (until 26 January 2027),
+[v0.5.0](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/actions/runs/52446622318) (until 28 January 2027).
+GitHub allows a re-run for [30 days after a run started](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs),
+so each button goes away by itself on the date shown.
+
+| What happened | What a re-run does | What to do |
+|---------------|--------------------|------------|
+| The release finished, and someone pressed **Re-run jobs** | It stops at "This version is not already published". Nothing is rebuilt or moved. | Nothing. If a change is needed, release the next version. |
+| The step says "could not tell" | Nothing was built or published. | Press **Re-run failed jobs**. An answer of "HTTP 429" (too many requests) often means the tag exists, so look at [`hybridcloudworks/img-cc-lab-addon` on Docker Hub](https://hub.docker.com/r/hybridcloudworks/img-cc-lab-addon/tags) first. |
+| The run failed before the `vX.Y.Z` image tag was given (the build, a check, the scan, the push or the attestation) | It builds a new image and finishes. | If the cause was outside the repository (an outage), press **Re-run failed jobs**. If the cause is in the code or the workflow, a re-run cannot pick up a fix, because it runs the tagged commit: release the next patch version. Docker Hub may keep the first image as a digest that no tag points at; nothing uses it. |
+| The run failed after the `vX.Y.Z` image tag was given | It stops: the version is published. | Nothing: the image is out and attested. Only the extra commit tag or the run's summary can be missing; the digest is on the [Tags page on Docker Hub](https://hub.docker.com/r/hybridcloudworks/img-cc-lab-addon/tags). |
+
+"Release the next patch version" means the usual release steps with the last number of `X.Y.Z` raised by one. A tag is
+never deleted or moved to get a second try.
+
+</details>
+
 ## Documentation
 
 All of this edition's documentation is on the HCW documentation site, in the

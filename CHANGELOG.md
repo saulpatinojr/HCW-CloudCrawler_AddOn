@@ -13,6 +13,26 @@ once, merge one before rebasing the next.
 
 ### Fixed
 
+- **A release that is already published is not published again.** `publish-images.yml` builds the lab image on a
+  version tag and pushes it to Docker Hub. Two things could have published a version a second time. Pressing
+  **Re-run jobs** on an old release run keeps the tag, so the run would have built a new image (every build applies
+  Debian's security updates, so it is never the same image twice) and moved the version tag to it. And the **Run
+  workflow** box lets a person pick a tag, and such a run was treated as a release, because only the ref was
+  checked and not what started the run. Now the workflow asks first, in a step named "This version is not already
+  published": `scripts/refuse-published-tag.sh` asks Docker Hub, without signing in, whether `img-cc-lab-addon:vX.Y.Z`
+  exists, and stops the run when the answer is yes or when it cannot get an answer. It is the script
+  HCW-CloudAssessor_App uses, with only the image name in its header changed. The dry run asks the same question
+  about the version it rehearses. A run started by hand is only allowed on `main` (a first step refuses any other
+  ref), and every step that can reach Docker Hub now needs the event to be a tag push, not only the ref to be a tag.
+  The image is pushed without a tag and gets its `vX.Y.Z` tag last, after the attestation, so a run that stops
+  half-way leaves no version tag and can be re-run. The workflow now starts only for a tag of the form `vX.Y.Z`
+  (`v[0-9]+.[0-9]+.[0-9]+`), not for any tag that begins with `v`; the release guard already refused every other
+  shape. The check covers versions released from this change onward: a re-run uses the workflow as it was when its
+  run started, so these release runs must not be re-run while GitHub still offers it (30 days after a run
+  started): [v0.3.3](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/actions/runs/47458545948) (until 4 January 2027), [v0.3.4](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/actions/runs/49744801121) (until 15 January 2027), [v0.4.0](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/actions/runs/52077867268) (until 26 January 2027), [v0.5.0](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/actions/runs/52446622318) (until 28 January 2027).
+  No job is renamed, so the required checks are the same. What to do on a re-run and after a release that stopped
+  half-way is in [README.md](README.md), "If a release stops half-way". `tests/unit/test_refuse_published.py`
+  holds the script and the order of the steps. No behavior changes for visitors.
 - **The weekly register reminder no longer skips itself when GitHub's answer is not a number.** Before it opens the
   reminder issue, `register-expiry.yml` counts the issues already open with the `image-scan-register` label. Any answer
   other than `0` was read as "an issue is already open", so an empty answer ended the run green with no reminder
