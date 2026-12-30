@@ -222,3 +222,51 @@ def test_catches_a_second_job_the_edit_that_reading_only_the_claude_job_let_thro
 def test_never_uses_pull_request_target():
     # pull_request_target runs with a token that can write, on code from a fork.
     assert "pull_request_target" not in _code(TEXT)
+
+
+def _setups(text: str, tool: str) -> set[tuple[str, str]]:
+    """Each actions/setup-<tool> step's commit and the version it asks for, with `${{ env.X }}` read from the file."""
+    code = _code(text)
+    found = set()
+    for step in re.split(r"(?m)^ {6}- ", code)[1:]:
+        uses = re.search(rf"uses: actions/setup-{tool}@(\S+)", step)
+        if not uses:
+            continue
+        asked = re.search(rf"{tool}-version: *[\"']?(\$\{{\{{ *env\.(\w+) *\}}\}}|[\w.]+)", step)
+        assert asked, f"a setup-{tool} step names no version"
+        version = asked[1]
+        if asked[2]:
+            version = re.search(rf"(?m)^  {asked[2]}: *[\"']?([\w.]+)", code)[1]
+        found.add((uses[1], version))
+    return found
+
+
+def test_runs_on_the_same_python_and_node_as_ci():
+    # The runner's own Python and Node.js are older than this repository needs, so a job that sets up neither can fail,
+    # or test on the wrong version, for that reason alone. A repository whose ci.yml sets up no Node.js needs none here.
+    ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert _setups(ci, "python")
+    for tool in ("python", "node"):
+        assert _setups(TEXT, tool) == _setups(ci, tool), tool
+
+
+def test_sets_everything_up_after_the_checkout_and_before_claude_starts():
+    # ci.yml's lint job checks that this uv is the version every other workflow installs.
+    code = _code(TEXT)
+    steps = ["actions/checkout@", "actions/setup-python@", 'pip install "uv==', "anthropics/claude-code-action@"]
+    if "actions/setup-node@" in code:
+        steps.insert(3, "actions/setup-node@")
+    assert [code.count(step) for step in steps] == [1] * len(steps)
+    places = [code.index(step) for step in steps]
+    assert places == sorted(places)
+    # A failed set-up that is passed over would leave the runner's own version in use.
+    assert "continue-on-error" not in code
+
+
+def test_keeps_no_package_cache():
+    # A comment can start this job, and a cache it saved could be read by other workflows. setup-node caches by itself
+    # when package.json names npm, so it is switched off by name.
+    code = _code(TEXT)
+    assert "actions/cache" not in code
+    assert not re.search(r"(?m)^\s*cache:", code)
+    assert code.count("actions/setup-node@") == code.count("package-manager-cache: false")

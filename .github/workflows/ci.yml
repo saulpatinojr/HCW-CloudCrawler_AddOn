@@ -46,7 +46,7 @@ jobs:
       - name: uv.lock is current with pyproject.toml
         run: uv lock --check
       # UV_VERSION is the one uv version. The digest is resolved from the registry, so a tag bumped without its digest
-      # fails here rather than exporting with the old uv; the two workflows that install uv by version follow it too.
+      # fails here rather than exporting with the old uv; the three workflows that install uv by version follow it too.
       - name: The Dockerfile and every workflow use the uv this workflow uses
         run: |
           set -euo pipefail
@@ -54,7 +54,7 @@ jobs:
           case "$digest" in sha256:*) ;; *) echo "::error::could not resolve ghcr.io/astral-sh/uv:${UV_VERSION}"; exit 1 ;; esac
           grep -Fq "COPY --from=ghcr.io/astral-sh/uv:${UV_VERSION}@${digest} /uv " infrastructure/docker/Dockerfile \
             || { echo "::error file=infrastructure/docker/Dockerfile::the uv image is not ghcr.io/astral-sh/uv:${UV_VERSION}@${digest}"; exit 1; }
-          for f in .github/workflows/security.yml .github/workflows/core-update.yml; do
+          for f in .github/workflows/security.yml .github/workflows/core-update.yml .github/workflows/claude.yml; do
             grep -Fq "\"uv==${UV_VERSION}\"" "$f" || { echo "::error file=${f}::installs a uv other than ${UV_VERSION}"; exit 1; }
           done
 
