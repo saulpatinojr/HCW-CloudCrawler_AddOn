@@ -963,3 +963,21 @@ What did not run here:
 - A real run of the workflow on GitHub: nothing was pushed from here. After the merge, a manual run
   (Actions, register-expiry, Run workflow, on `main`) is the check. With no entry due it prints the earliest date
   and never reaches the count, so the new line is first exercised for real the week an entry comes due.
+
+## Run 2026-12-30 (a release that is already published is not published again)
+
+No application code, pane, image or version changed: `publish-images.yml`, one new script, the tests and the notes.
+"Here" is the owner's Windows computer (Git Bash, curl, jq, the GitHub CLI). Nothing was logged in to, pushed,
+tagged or started.
+
+| Check | Executed here | Result |
+| --- | --- | --- |
+| `IMAGE=docker.io/hybridcloudworks/img-cc-lab-addon bash scripts/refuse-published-tag.sh` against Docker Hub (a read without signing in) for `v0.5.0`, which exists | yes | exit 1, "this version is already published; nothing was changed" |
+| The same for `v99.99.99`, which does not exist | yes | exit 0, "is not published yet" |
+| `uv run pytest -q tests/unit/test_refuse_published.py` (the script against a stand-in `curl`, and the workflow's steps) | yes | 39 passed |
+| `uv run pytest -q` | yes | 1936 passed, 1 skipped, 97 failed; none of the failures is in a test of this change; the rest of the failures are this computer's, not the change's: tests that start `bash` by name reach the Windows `bash.exe` and not Git Bash, one test needs the right to make a symbolic link, and the docs tests need a file system that tells `Docs` from `docs`. The pull request's own jobs run the whole suite on Linux |
+| `uv run ruff check .`, `uv run ruff format --check .`, `scripts/check-docs-governance.py`, `scripts/check_release_version.py` | yes | all pass |
+| The tags, releases, repository variables, tag ruleset and release runs of this repository, read from the GitHub API | yes | `DOCKERHUB_ENABLED` is `true`; no release holds a file a workflow attached; the release runs still inside GitHub's 30-day re-run window are listed in `CHANGELOG.md` and `README.md` |
+| actionlint and zizmor on the changed workflow | **no**, not installed here | the `lint` job runs both; this repository has no `.github/zizmor.yml`, so no ignore entry names a line that moved |
+| The image build, the scan, the push by digest, the attestation and the tag step on GitHub | **no** | nothing was started; the next dry run on `main` exercises the steps up to the scan, and the next version tag is the first real run of the push by digest and the tag step |
+| "Re-run jobs" on an old release run | **no**, on purpose | it would publish; the older runs use the workflow as it was |
