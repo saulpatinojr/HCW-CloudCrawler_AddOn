@@ -11,6 +11,14 @@ once, merge one before rebasing the next.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The weekly register reminder no longer skips itself when GitHub's answer is not a number.** Before it opens the
+  reminder issue, `register-expiry.yml` counts the issues already open with the `image-scan-register` label. Any answer
+  other than `0` was read as "an issue is already open", so an empty answer ended the run green with no reminder
+  opened. The count must now be a number, and anything else fails the run, which is what the other HCW repositories'
+  copies of this job already did. A test runs the step with an empty answer. No behavior changes for visitors.
+
 ### Changed
 
 - **Every workflow has a concurrency group and every job a time limit.** A concurrency group is GitHub's rule that
