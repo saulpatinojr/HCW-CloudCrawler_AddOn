@@ -82,11 +82,15 @@ on:
 permissions: {}
 env:
   UPSTREAM: saulpatinojr/HCW-CloudCrawler_App
+# One run at a time, and a run in progress is never cancelled: a second run waits, so two runs cannot
+# both prepare the same bump branch. The same rule as base-update.yml.
+concurrency: { group: core-update, cancel-in-progress: false }
 jobs:
   # Job 1 of 2. Runs this repository's code and the new engine's code (uv sync, ruff, pytest), so it gets no secret at
   # all. What it produces leaves as an artifact.
   bump:
     runs-on: ubuntu-26.04
+    timeout-minutes: 5
     permissions:
       contents: read
     outputs:
@@ -179,6 +183,7 @@ jobs:
     needs: bump
     if: github.ref == 'refs/heads/main' && (needs.bump.outputs.changed == 'true' || inputs.probe)
     runs-on: ubuntu-26.04
+    timeout-minutes: 5
     permissions:
       contents: read
     steps:

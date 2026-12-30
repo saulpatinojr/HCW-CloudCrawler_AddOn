@@ -6680,3 +6680,64 @@ def test_every_indirect_step_and_below_floor_exception_still_exists_and_has_a_re
     for entry, reason in BELOW_FLOOR_ALLOWED.items():
         assert isinstance(reason, str) and reason.strip(), f"{entry}: an exception needs a reason"
         assert entry in FLOOR_PROBLEMS, f"{entry} is no longer reported; remove it from BELOW_FLOOR_ALLOWED"
+
+
+# Concurrency groups and time limits, read from the workflow text (the workflow audit of 2026-12-30). A concurrency
+# group is GitHub's rule for runs that share a name: one runs at a time. Without one, every push starts a run beside
+# the last; with a careless one, a merge cancels the run on the commit merged before it, or a publish half-way
+# through. Without `timeout-minutes` a stuck job runs for GitHub's default of six hours.
+PULL_REQUEST_ONLY = "${{ github.event_name == 'pull_request' }}"
+# A workflow kept as it was found, with the reason. An entry that no longer applies fails the last test below.
+CANCEL_ALLOWED: dict[str, str] = {
+    "codeql.yml": "cancels on every event, a push to main included; found by the audit and left for its own change",
+}
+# Workflows that publish, open a pull request or work a ticket: a run in progress is never cancelled, on any event.
+NEVER_CANCELLED = ("base-update.yml", "claude.yml", "core-update.yml", "publish-images.yml", "register-expiry.yml")
+
+
+def _workflow_code(path: Path) -> str:
+    """The workflow without comment lines and end-of-line comments, so a comment can never satisfy a check."""
+    lines = path.read_text(encoding="utf-8").replace("\r\n", "\n").split("\n")
+    return "\n".join(re.sub(r"\s+#\s.*$", "", line) for line in lines if not line.lstrip().startswith("#"))
+
+
+def _cancel_rules(code: str) -> list[str]:
+    """Every `cancel-in-progress` value in a workflow, from a block or from a one-line `{ ... }` mapping."""
+    found = re.findall(r"(?m)^(concurrency: \{.*?)?\s*cancel-in-progress:\s*(.*?)\s*$", code)
+    return [value.removesuffix("}").strip() if one_line else value for one_line, value in found]
+
+
+def test_every_workflow_has_a_concurrency_group_and_only_a_pull_request_run_is_ever_cancelled():
+    for path in FILES:
+        code = _workflow_code(path)
+        assert re.search(r"(?m)^concurrency:", code), f"{path.name}: needs a concurrency block"
+        rules = _cancel_rules(code)
+        assert rules, f"{path.name}: the concurrency block must say cancel-in-progress"
+        allowed = ["false"] if path.name in NEVER_CANCELLED else ["false", PULL_REQUEST_ONLY]
+        if path.name not in CANCEL_ALLOWED:
+            assert all(rule in allowed for rule in rules), f"{path.name}: cancel-in-progress is {rules}"
+        if PULL_REQUEST_ONLY in rules:
+            # A push to main gets a group named after its commit, so the next merge cannot cancel or replace it.
+            assert "github.event_name == 'push' && github.sha || github.ref }}" in code, path.name
+
+
+def test_a_publish_has_a_group_for_each_tag():
+    code = _workflow_code(WORKFLOWS / "publish-images.yml")
+    assert "  group: publish-images-${{ github.event_name == 'push' && github.ref || github.sha }}\n" in code
+
+
+def test_every_job_that_runs_steps_has_a_time_limit():
+    for path in FILES:
+        jobs = _workflow_code(path).split("\njobs:\n", 1)[1]
+        for job in re.split(r"(?m)^  (?=[\w-]+:[ \t]*$)", jobs):
+            # A job that calls a shared workflow has no `runs-on:` and cannot carry a limit; the workflow it calls does.
+            if re.search(r"(?m)^    runs-on:", job):
+                name = job.split(":", 1)[0]
+                assert re.search(r"(?m)^    timeout-minutes:\s*\d+\s*$", job), f"{path.name} > {name}: needs a timeout"
+
+
+def test_every_workflow_kept_as_found_still_differs_and_says_why():
+    for name, reason in CANCEL_ALLOWED.items():
+        assert reason.strip(), f"{name}: an exception needs a reason"
+        rules = _cancel_rules(_workflow_code(WORKFLOWS / name))
+        assert any(rule not in ("false", PULL_REQUEST_ONLY) for rule in rules), f"{name}: remove it from CANCEL_ALLOWED"

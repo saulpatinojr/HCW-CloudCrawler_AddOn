@@ -14,6 +14,14 @@ on:
 permissions:
   contents: read
 
+# Concurrency (GitHub's rule for runs that share a group name: one at a time). A newer push to a pull
+# request cancels the run on its older commit, which nobody needs any more. Nothing else is cancelled.
+# The group is written the way ci.yml writes it, so a push trigger added here later would keep a run
+# for every merged commit.
+concurrency:
+  group: deps-${{ github.workflow }}-${{ github.event_name == 'push' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   dependency-review:
     runs-on: ubuntu-26.04
