@@ -88,3 +88,11 @@ name = "bandit"
 [[plugin]]
 name = "radarlint-python"
 mode = "comment"
+
+# pytest tests are written with plain `assert`, which bandit reports as B101.
+# Only that rule, and only under tests/, as ruff.toml does with S101. An assert
+# in src/ or scripts/ still reports, and so does every other bandit rule in tests/.
+[[triage]]
+match.rules = ["bandit:B101"]
+match.file_patterns = ["tests/**"]
+set.ignored = true
