@@ -13,6 +13,9 @@ once, merge one before rebasing the next.
 
 ### Changed
 
+- **The Qlty scan no longer reports `assert` lines in tests.** pytest tests are written with `assert`, and Qlty listed
+  each new one as a blocking issue (bandit rule B101). Only that rule is ignored, and only under `tests/`; a test keeps
+  it that narrow. No behavior changes.
 - **The `@claude` job sets up Python 3.15 and uv, like `ci.yml`.** It used the GitHub runner's own Python 3.14, and the
   runner has no uv. A test keeps the job on the versions `ci.yml` uses. No behavior changes.
 - **The logo file no longer carries an embedded file-credential record.** `web/logo.svg` held a C2PA record that the

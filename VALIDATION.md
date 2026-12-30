@@ -891,3 +891,16 @@ This run prepares the version and publishes nothing. "Here" is a Linux cloud ses
 | The browser tests, the image build and its scan | **no** | the pull request's own jobs run them |
 | Push, provenance, SBOM, attestation, digest | **no**, CI on a `v*` tag only | the tag `v0.5.0` is the owner's call |
 | The website's lab-host row and the lab host | **no** | the row moves to the new digest in a website pull request after the tag |
+
+## Run 2026-12-30 (Qlty: `assert` in tests is no longer an issue)
+
+"Here" is a Linux cloud session: Python 3.15.3, uv 0.13.8 for the sync, Qlty CLI 0.683.0 with `--no-cloud-config`.
+
+| Check | Executed here | Result |
+| --- | --- | --- |
+| The Qlty CLI on pull request 180's changes, with the old settings | yes, one tool at a time | bandit B101 9 times (`tests/security/test_claude_workflow_triggers.py`) and yamllint `line-length` 2 times (`.github/workflows/claude.yml`, lines 90 and 91): the 11 that Qlty reported. ruff, zizmor, checkov, osv-scanner, shellcheck and radarlint-python found nothing; markdownlint gave one formatting note |
+| actionlint, trufflehog, gitleaks, trivy and ripgrep through the Qlty CLI | **no** | their downloads are blocked in this session |
+| bandit through the Qlty CLI on every file, old settings against new, with a temporary probe file in `src/`, `scripts/` and `tests/` | yes | B101 in `tests/` goes from 1448 to 0; the probes' B101 in `src/` and `scripts/` still reports; the count of every other bandit rule is unchanged, in `tests/` too |
+| `ruff check .`, `ruff format --check .`, `python scripts/check-docs-governance.py` | yes | all pass |
+| `pytest -q --cov=src --cov-fail-under=85` | yes | 1985 passed, 1 skipped (no mikefarah `yq` here); coverage 97.51% |
+| The issue list on qlty.sh | **no** | the site is blocked in this session |
