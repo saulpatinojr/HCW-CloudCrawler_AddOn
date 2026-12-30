@@ -90,7 +90,7 @@ jobs:
   # all. What it produces leaves as an artifact.
   bump:
     runs-on: ubuntu-26.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: read
     outputs:

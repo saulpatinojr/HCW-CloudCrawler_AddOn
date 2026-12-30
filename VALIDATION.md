@@ -922,5 +922,6 @@ the application could not be collected.
 | `python scripts/check-docs-governance.py` | yes | passes |
 | Every line added to a workflow against the 120 columns of `.yamllint.yaml` | yes, counted | the longest is under 120 |
 | `uv sync`, the whole `uv run pytest -q --cov=src`, the browser tests, the image build | **no** | the pull request's own jobs run them |
+| `codeql.yml` after review: its group now names the commit on a push, and only a pull request's run is cancelled; the test's list of workflows kept as found is empty | yes, the same pytest command | passes |
 | actionlint, zizmor, yamllint | **no**, not installed here | the `lint` job runs actionlint and zizmor |
 | A real run of each workflow with its new group and limit | **no** | nothing was pushed; the first pull request run shows it |

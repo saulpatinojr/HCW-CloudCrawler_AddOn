@@ -6688,9 +6688,7 @@ def test_every_indirect_step_and_below_floor_exception_still_exists_and_has_a_re
 # through. Without `timeout-minutes` a stuck job runs for GitHub's default of six hours.
 PULL_REQUEST_ONLY = "${{ github.event_name == 'pull_request' }}"
 # A workflow kept as it was found, with the reason. An entry that no longer applies fails the last test below.
-CANCEL_ALLOWED: dict[str, str] = {
-    "codeql.yml": "cancels on every event, a push to main included; found by the audit and left for its own change",
-}
+CANCEL_ALLOWED: dict[str, str] = {}
 # Workflows that publish, open a pull request or work a ticket: a run in progress is never cancelled, on any event.
 NEVER_CANCELLED = ("base-update.yml", "claude.yml", "core-update.yml", "publish-images.yml", "register-expiry.yml")
 
