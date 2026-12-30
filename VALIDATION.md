@@ -925,3 +925,41 @@ the application could not be collected.
 | `codeql.yml` after review: its group now names the commit on a push, and only a pull request's run is cancelled; the test's list of workflows kept as found is empty | yes, the same pytest command | passes |
 | actionlint, zizmor, yamllint | **no**, not installed here | the `lint` job runs actionlint and zizmor |
 | A real run of each workflow with its new group and limit | **no** | nothing was pushed; the first pull request run shows it |
+
+## Run 2026-12-30 (the expiry reminder checks the issue count is a number)
+
+No application code, pane, image or version changed: one line of shell in `.github/workflows/register-expiry.yml`,
+its test file, the changelog and these notes. Before it opens the weekly reminder issue, the workflow counts the
+issues already open with the `image-scan-register` label. Any answer other than `0`, an empty one included, was read
+as "an issue is already open", so the run ended green and no reminder was opened. The count must now be a number.
+
+"Here" is the owner's Windows computer: Python 3.15.2, pytest 9.2.0 and ruff 0.17.8 from `uv.lock`
+(`uv run --frozen`), bash from Git for Windows. No mikefarah `yq` is installed here.
+
+What ran here:
+
+- `uv run --frozen pytest tests/security/test_register_expiry_workflow.py -q`: 35 passed, 1 skipped, 1 failed.
+  - The three new cases pass: the step is run with an empty answer, with `null` and with words in place of the
+    count; each time the run fails with exit 1, says it could not count the issues, and opens nothing.
+  - The text check now requires the new line, and a copy of the workflow without it is refused.
+  - The one skipped test needs the real `yq`.
+  - The one failure is `test_nothing_due_exits_0_and_opens_nothing`. It fails the same way on unchanged `main` on
+    this computer (31 passed, 1 skipped, 1 failed there, before this change), so it does not come from this change.
+    The likely cause, not proven: the test's stand-in `date` does not take effect under Git for Windows, so the
+    step uses today's real date and the test's 2027-01-05 entry counts as due. The `test` job on GitHub's Linux
+    runner is where this test is known to pass.
+- `uv run --frozen ruff check` and `ruff format --check` on the changed test file: both pass.
+- Every line added to the workflow counted against the 120 columns of `.yamllint.yaml`: the longest is under 120.
+- `python scripts/check-docs-governance.py`: passes. `tests/unit/test_docs_governance.py`: 5 passed, 2 failed. The two
+  are the upper-case folder cases (`Docs/`, `Wiki/`), which need a file system that tells upper from lower case;
+  Windows does not, as earlier runs here record.
+
+What did not run here:
+
+- The whole `uv run pytest -q --cov=src`, the browser tests and the image build: the pull request's own jobs run
+  them.
+- actionlint, zizmor and yamllint: not installed here; the `lint` job runs actionlint and zizmor.
+- The step with the real `yq`: not installed here; the test that uses it runs where `yq` is on the path.
+- A real run of the workflow on GitHub: nothing was pushed from here. After the merge, a manual run
+  (Actions, register-expiry, Run workflow, on `main`) is the check. With no entry due it prints the earliest date
+  and never reaches the count, so the new line is first exercised for real the week an entry comes due.

@@ -6,7 +6,7 @@
 # register and, when any entry's date is 14 days away or less (or already past), opens ONE issue labelled
 # image-scan-register that lists the entries and says what to do. While that issue is open it opens no second one.
 # A register it cannot read (missing file, a yq error, or no entries at all) makes the run red, which is what the daily
-# session that finishes scheduled-job output picks up.
+# session that finishes scheduled-job output picks up. So does a count of open issues that is not a number.
 # It uses only the built-in GITHUB_TOKEN (issues: write to open the issue and its label); no stored credential.
 # The same workflow is kept in every repository with this register; only these comments name the repository.
 # tests/security/test_register_expiry_workflow.py holds its shape and runs its script against stand-in programs.
@@ -65,6 +65,9 @@ jobs:
           echo "Entries due by $limit:"; printf '%s\n' "$due"
           gh label create "$label" --color D93F0B --description "An accepted-risk entry in .trivyignore.yaml is due for review" --force
           open="$(gh issue list --label "$label" --state open --json number --jq length)"
+          # The count must be a number. Without this, any answer other than "0" (an empty one included) read as
+          # "an issue is already open" and the reminder was skipped without a word.
+          if ! [[ "$open" =~ ^[0-9]+$ ]]; then echo "::error::could not count the open $label issues"; exit 1; fi
           if [ "$open" != "0" ]; then
             echo "An open issue labelled $label already exists: $(gh issue list --label "$label" --state open --json number --jq '.[].number' | tr '\n' ' ')"
             exit 0

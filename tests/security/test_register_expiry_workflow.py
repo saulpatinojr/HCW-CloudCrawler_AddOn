@@ -125,6 +125,9 @@ def script_problems(text: str) -> list[str]:
     creating = script.find("gh issue create")
     if listing < 0 or creating < 0 or listing > creating:
         problems.append("the script does not look for an open issue before it creates one")
+    counted = script.find(COUNT_IS_A_NUMBER)
+    if counted < listing or counted > script.find('if [ "$open" != "0" ]'):
+        problems.append("the script does not check that the count of open issues is a number before it reads it")
     env = re.search(r"(?m)^        env:\n((?:          [^\n]*\n)+)", _code(text))
     if (
         not env
@@ -146,6 +149,9 @@ def runner_problems(text: str) -> list[str]:
         problems.append("the concurrency group is missing or cancels a run in progress")
     return problems
 
+
+# The line that refuses a count of open issues that is not a number (an empty answer included).
+COUNT_IS_A_NUMBER = 'if ! [[ "$open" =~ ^[0-9]+$ ]]; then'
 
 CHECKS = [trigger_problems, permission_problems, pin_problems, script_problems, runner_problems]
 
@@ -169,6 +175,7 @@ BROKEN = [
     (script_problems, f"label={LABEL}", "label=other"),
     (script_problems, r'| "\(.expired_at) \(.id)"', '| (.expired_at + " " + .id)'),
     (script_problems, 'open="$(gh issue list', 'open="$(echo 0'),
+    (script_problems, COUNT_IS_A_NUMBER, "if false; then"),
     (script_problems, "GH_TOKEN: ${{ github.token }}", "GH_TOKEN: ${{ secrets.SOME_PAT }}"),
     (runner_problems, "runs-on: ubuntu-26.04", "runs-on: ubuntu-latest"),
     (runner_problems, "cancel-in-progress: false", "cancel-in-progress: true"),
@@ -205,7 +212,7 @@ case "$1 $2" in
   "label create") exit 0 ;;
   "issue list")
     case "$*" in
-      *"--jq length"*) printf '%s\\n' "${OPEN_COUNT:-0}" ;;
+      *"--jq length"*) printf '%s\\n' "${OPEN_COUNT-0}" ;;
       *) printf '%s\\n' 42 ;;
     esac ;;
   "issue create")
@@ -275,7 +282,7 @@ def _write_stubs(bin_dir: Path) -> None:
         (bin_dir / name).chmod(0o755)
 
 
-def _run(tmp_path: Path, register: str | None, open_count: int = 0):
+def _run(tmp_path: Path, register: str | None, open_count: int | str = 0):
     """Run the step's script the way GitHub does (`bash -e file`) in a folder holding `register` as .trivyignore.yaml
     (none when None). Returns the exit code, the output, the gh calls and the issue body (or None)."""
     _write_stubs(tmp_path / "bin")
@@ -371,6 +378,18 @@ def test_an_open_issue_means_no_second_one(tmp_path):
     assert code == 0, log
     assert _creates(calls) == [] and body is None
     assert "already exists: 42" in log
+
+
+@needs_bash
+@pytest.mark.parametrize("answer", ["", "null", "not found"], ids=["empty", "null", "words"])
+def test_a_count_that_is_not_a_number_fails_the_run_and_opens_nothing(tmp_path, answer):
+    """Until 2026-12-30 any answer other than "0" was read as "an issue is already open": the run ended green and the
+    reminder was never opened. An answer that is not a number now fails the run."""
+    code, log, calls, body = _run(tmp_path, _register(("CVE-2026-0002", "2027-01-01")), open_count=answer)
+    assert code == 1, log
+    assert "could not count the open image-scan-register issues" in log
+    assert "already exists" not in log
+    assert _creates(calls) == [] and body is None
 
 
 @needs_bash
