@@ -61,6 +61,27 @@ on:
 
 permissions: {}
 
+# Concurrency (GitHub's rule for runs that share a group name: one at a time). Requests on the same
+# issue or pull request run one after another and are never cancelled, so two of them cannot work the
+# same ticket at once; requests on different tickets do not wait for each other. The group repeats the
+# job's `if:` below, with its terms in another order: a comment that will not start the job (no
+# `@claude`, or not from the owner, a member or a collaborator) gets a group of its own, named after
+# its run, so it can never take the place of a request that is waiting. Keep the two conditions the
+# same; a test compares them. A limit GitHub sets: only one run can wait in a group, so of three
+# requests made on one ticket while the first is still running, the second is dropped (it shows as
+# cancelled) and the third runs next.
+concurrency:
+  group: >-
+    claude-${{
+    ((github.event_name == 'issue_comment' &&
+    contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association) &&
+    contains(github.event.comment.body, '@claude')) ||
+    (github.event_name == 'issues' &&
+    contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association) &&
+    (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude'))))
+    && github.event.issue.number || github.run_id }}
+  cancel-in-progress: false
+
 jobs:
   claude:
     if: |

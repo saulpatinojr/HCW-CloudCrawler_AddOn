@@ -20,9 +20,12 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request cancels the scan of its older commit. A push to `main` is never cancelled:
+# its group is named after the commit, so every merged commit keeps a scan of its own. Until 2026-12-30 every
+# push to `main` shared one group, and a second merge cancelled the scan of the first. The same rule as ci.yml.
 concurrency:
-  group: codeql-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: codeql-${{ github.workflow }}-${{ github.event_name == 'push' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   analyze:

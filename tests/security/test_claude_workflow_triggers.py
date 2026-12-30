@@ -270,3 +270,27 @@ def test_keeps_no_package_cache():
     assert "actions/cache" not in code
     assert not re.search(r"(?m)^\s*cache:", code)
     assert code.count("actions/setup-node@") == code.count("package-manager-cache: false")
+
+
+def _group_condition(text: str) -> str:
+    """The condition in the workflow's concurrency group: what stands before `&& github.event.issue.number`."""
+    block = re.search(r"(?m)^concurrency:\n  group: >-\n((?: {4}.*\n)+)  cancel-in-progress: false$", _code(text))
+    assert block, "claude.yml needs a concurrency block that never cancels a run in progress"
+    group = " ".join(line.strip() for line in block.group(1).splitlines())
+    found = re.fullmatch(r"claude-\$\{\{ (.*) && github\.event\.issue\.number \|\| github\.run_id \}\}", group)
+    assert found, "the group is the ticket's number for a request, and the run's own id for anything else"
+    return found.group(1)
+
+
+def _ways(expr: str) -> list[list[str]]:
+    """The branches of a condition with their terms sorted, so two conditions compare whatever order they are in."""
+    return sorted(sorted(terms) for terms in _branches(expr))
+
+
+def test_requests_on_one_ticket_run_one_at_a_time_and_the_group_asks_what_the_job_asks():
+    # A run the job's `if:` will skip must not share a ticket's group: GitHub keeps one waiting run in a group, so
+    # a plain comment would replace a request that is waiting. The group's condition is the job's, term for term.
+    assert _ways(_group_condition(TEXT)) == _ways(_job_if(TEXT))
+    # With the author check gone from the group, anyone's `@claude` comment would join the ticket's group again.
+    loose = _edited(f"{_gate('comment')} &&\n    contains(", "contains(")
+    assert _ways(_group_condition(loose)) != _ways(_job_if(loose))

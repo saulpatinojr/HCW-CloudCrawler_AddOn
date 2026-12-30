@@ -21,9 +21,17 @@ permissions:
   contents: read
 env:
   IMAGE: docker.io/hybridcloudworks/img-cc-lab-addon
+# Concurrency (GitHub's rule for runs that share a group name: one at a time). A run here is never
+# cancelled: a publish stopped half-way could leave an image pushed but not signed. Each tag has a group
+# of its own (the tag's name), so one release never waits for, or replaces, another. A dry run started
+# by hand is grouped by its commit, so a second dry run of the same commit waits for the first.
+concurrency:
+  group: publish-images-${{ github.event_name == 'push' && github.ref || github.sha }}
+  cancel-in-progress: false
 jobs:
   build-scan-publish:
     runs-on: ubuntu-26.04
+    timeout-minutes: 30
     permissions:
       contents: read
       id-token: write

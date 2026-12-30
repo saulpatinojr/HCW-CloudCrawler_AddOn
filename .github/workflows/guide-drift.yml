@@ -17,6 +17,16 @@ on:
 
 permissions: {}
 
+# Concurrency (GitHub's rule for runs that share a group name: one at a time). A newer push to a pull
+# request cancels the run on its older commit, which nobody needs any more. Nothing else is cancelled.
+# The group is written the way ci.yml writes it, so a push trigger added here later would keep a run
+# for every merged commit.
+# The weekly run and a run started by hand queue; neither is cancelled. The job below calls a shared
+# workflow, which sets its own 10-minute limit (a calling job cannot carry `timeout-minutes`).
+concurrency:
+  group: guide-${{ github.workflow }}-${{ github.event_name == 'push' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   guide:
     uses: saulpatinojr/HCW-HybridCloudWorks/.github/workflows/addon-guide-check.yml@f6ab95698ddc11e3122199aab697c4ad83b0e67d # main

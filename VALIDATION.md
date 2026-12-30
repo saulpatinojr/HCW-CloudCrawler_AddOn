@@ -904,3 +904,24 @@ This run prepares the version and publishes nothing. "Here" is a Linux cloud ses
 | `ruff check .`, `ruff format --check .`, `python scripts/check-docs-governance.py` | yes | all pass |
 | `pytest -q --cov=src --cov-fail-under=85` | yes | 1985 passed, 1 skipped (no mikefarah `yq` here); coverage 97.51% |
 | The issue list on qlty.sh | **no** | the site is blocked in this session |
+
+## Run 2026-12-30 (concurrency groups and time limits for the workflows)
+
+No application code, pane, image or version changed: only the workflow files, two test files and these notes.
+"Here" is the owner's Windows computer: Python 3.15.2, pytest 9.2.0, ruff 0.17.8, PyYAML 6.0.5, the GitHub CLI for reading run
+history. The project's packages are not installed, so pytest ran with `--noconftest` and the test files that import
+the application could not be collected.
+
+| Check | Executed here | Result |
+| --- | --- | --- |
+| Every workflow file parsed as YAML (PyYAML); each has a `concurrency:` block and each job with `runs-on:` a `timeout-minutes:` | yes | all parse; none is missing |
+| Job durations of the last 30 runs of each workflow, read from the GitHub API, to choose each time limit | yes | the longest successful run of each job is in the pull request description |
+| The rulesets, read from the GitHub API, against the job names | yes | no job key or name changed; the required checks are the same |
+| `python -m pytest tests/security tests/unit/test_release_guard.py tests/unit/test_base_image_pin.py tests/unit/test_follow_website_base.py tests/unit/test_docs_governance.py -q --noconftest` | yes, without the project's packages | 1482 passed, 4 failed, 1 skipped, 11 errors. The failures and errors are the same ones, by name, that `origin/main` gives on this computer (the project's packages are not installed here, and it is Windows); the five new tests pass |
+| `python -m ruff check` and `python -m ruff format --check` on the two changed test files | yes, ruff 0.17.8, not the version `uv.lock` pins | pass |
+| `python scripts/check-docs-governance.py` | yes | passes |
+| Every line added to a workflow against the 120 columns of `.yamllint.yaml` | yes, counted | the longest is under 120 |
+| `uv sync`, the whole `uv run pytest -q --cov=src`, the browser tests, the image build | **no** | the pull request's own jobs run them |
+| `codeql.yml` after review: its group now names the commit on a push, and only a pull request's run is cancelled; the test's list of workflows kept as found is empty | yes, the same pytest command | passes |
+| actionlint, zizmor, yamllint | **no**, not installed here | the `lint` job runs actionlint and zizmor |
+| A real run of each workflow with its new group and limit | **no** | nothing was pushed; the first pull request run shows it |
