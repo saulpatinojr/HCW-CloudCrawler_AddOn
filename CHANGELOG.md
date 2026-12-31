@@ -11,6 +11,18 @@ once, merge one before rebasing the next.
 
 ## [Unreleased]
 
+### Security
+
+- **A new engine release is taken only when GitHub's signed record says the App built it.** `core-update.yml` pins
+  each release by hash, but a hash only proves that the file has not changed since the pin was written; it does not
+  say who made the file. The App attaches build provenance to its releases: a signed record of which repository,
+  workflow and tag built them. Nothing here read it. Now `scripts/verify-engine-provenance.sh` downloads the release's
+  wheel and that record, checks the hash against `uv.lock`, and has `gh attestation verify` check that the App's own
+  `publish-core.yml` built it for that tag. It runs before any of the new engine's code runs, and again before the
+  pull request is opened. If the record is missing, wrong or cannot be read, the run stops and nothing is adopted. It
+  uses no token and needs no new permission. A release older than `v0.2.0` has no such record, so `core-update.yml`
+  can no longer be told to go back to one. Ordinary CI runs and image builds are unchanged and make no extra download.
+
 ### Fixed
 
 - **A release that is already published is not published again.** `publish-images.yml` builds the lab image on a

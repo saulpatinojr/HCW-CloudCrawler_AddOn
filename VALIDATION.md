@@ -981,3 +981,19 @@ tagged or started.
 | actionlint and zizmor on the changed workflow | **no**, not installed here | the `lint` job runs both; this repository has no `.github/zizmor.yml`, so no ignore entry names a line that moved |
 | The image build, the scan, the push by digest, the attestation and the tag step on GitHub | **no** | nothing was started; the next dry run on `main` exercises the steps up to the scan, and the next version tag is the first real run of the push by digest and the tag step |
 | "Re-run jobs" on an old release run | **no**, on purpose | it would publish; the older runs use the workflow as it was |
+
+## Run 2026-12-30 (a new engine release is checked for who built it)
+
+No application code, pane, image, pin or version changed: `core-update.yml`, one new script, the tests and the notes.
+"Here" is the owner's Windows computer (Git Bash, curl, the GitHub CLI 2.108.0). Nothing was logged in to, tagged or
+started.
+
+| Check | Executed here | Result |
+| --- | --- | --- |
+| `bash scripts/verify-engine-provenance.sh v0.5.0` against the real release this repository pins, with the GitHub CLI signed out | yes | exit 0: built by `publish-core.yml` in the App's repository for `v0.5.0` |
+| The same `gh attestation verify` call on that real release with one byte added to the file, with a changed signature, with another tag, and with another workflow | yes | exit 1 each time |
+| `uv run pytest -q tests/unit/test_verify_engine_provenance.py` (the script against a stand-in `curl` and `gh`, and where the workflow runs it) | yes | all pass |
+| `uv run pytest -q tests/security` | yes | the 42 failures are also there on an unchanged `main` on this computer |
+| `uv run ruff check .`, `uv run ruff format --check .`, `scripts/check-docs-governance.py` | yes | all pass |
+| actionlint and zizmor on the changed workflow | **no**, not installed here | CI's lint steps run both; this repository has no `.github/zizmor.yml`, so no ignore entry had to move |
+| `core-update.yml` on GitHub with the new step | **no** | it only does this work when the App publishes a newer release; that run is the first real one |

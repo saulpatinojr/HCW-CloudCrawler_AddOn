@@ -219,7 +219,10 @@ def test_the_pull_request_job_runs_no_project_or_engine_code():
     assert calls, "expected python calls"
     for call in calls:
         assert call.startswith(("-I scripts/bump_core_pin.py ", "-m pip install --require-hashes --no-deps -r ")), call
-    assert set(re.findall(r"scripts/\S+", scripts)) == {"scripts/bump_core_pin.py"}
+    assert set(re.findall(r"scripts/\S+", scripts)) == {
+        "scripts/bump_core_pin.py",
+        "scripts/verify-engine-provenance.sh",
+    }
     for word in (r"\bpytest\b", r"\bnpx\s", r"\bnpm\s", r"\bmake\s", r"\bruff\b", r"\bpip\s+install\s+(?!--require)"):
         assert not re.search(word, scripts), f"the pull-request job must not run project or engine code ({word})"
 
