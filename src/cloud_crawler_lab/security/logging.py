@@ -33,12 +33,13 @@ def log_event(event: str, **fields: Any) -> None:
 
 
 def log_exception(event: str, exc: BaseException, **fields: Any) -> None:
+    """The class of the error only, never its message: a message can quote what was uploaded."""
     _write(
         {
             "ts": round(time.time(), 3),
             "event": event,
             "error": True,
             **fields,
-            "scrubbed": f"{type(exc).__name__}: {exc}",
+            "scrubbed": type(exc).__name__,
         }
     )

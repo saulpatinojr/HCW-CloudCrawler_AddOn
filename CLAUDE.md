@@ -39,6 +39,8 @@ tool changes go upstream first; this repository owns the lab application, its bo
   `loading | ready | working | unavailable` to each origin in `siteOrigins` only. Every `/api/*` error uses the
   `{error:{code,message,details?}}` envelope.
 - Settings carry the `CC_` prefix (`config.py`); the secret is `TURNSTILE_SECRET`, read once and never echoed.
+- `tests/contract/test_addon_contract.py` holds this add-on to the rules all four share. It and `addon-contract.json` are the
+  same files in the other add-ons: change them in every one, never here alone (the note at the top of the test says how).
 - ADRs: this edition's own are written on the HCW documentation site, in `docs/addons/cloud-crawler/decisions/` of
   the website repository, from the template there (next number: 0005), and listed in that folder's `decision-log.md`
   (https://docs.hybridcloudworks.com/addons/cloud-crawler/decision-log/); see "Documentation model". Upstream decisions

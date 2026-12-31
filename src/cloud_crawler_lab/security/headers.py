@@ -1,9 +1,14 @@
-"""Security headers on every response (pure ASGI middleware, so streaming bodies are untouched)."""
+"""Security headers on every response (pure ASGI middleware, so streaming bodies are untouched), and the answer to an
+error nobody handled."""
 
 from __future__ import annotations
 
+from fastapi.responses import JSONResponse
+
 from cloud_crawler_lab import ADDON_ID, __version__
 from cloud_crawler_lab.config import Settings
+from cloud_crawler_lab.errors import DEFAULT_MESSAGES, ApiError
+from cloud_crawler_lab.security.logging import log_exception
 
 VERIFICATION_ORIGIN = "https://challenges.cloudflare.com"
 
@@ -61,9 +66,12 @@ class SecurityHeadersMiddleware:
             await self.app(scope, receive, send)
             return
         path = scope.get("path", "")
+        started = False
 
         async def send_with_headers(message):
+            nonlocal started
             if message["type"] == "http.response.start":
+                started = True
                 existing = {k.lower() for k, _ in message.get("headers", [])}
                 extra = [(k, v) for k, v in self.static_headers if k not in existing]
                 if b"cache-control" not in existing:
@@ -71,4 +79,13 @@ class SecurityHeadersMiddleware:
                 message["headers"] = list(message.get("headers", [])) + extra
             await send(message)
 
-        await self.app(scope, receive, send_with_headers)
+        # Caught here and not by an exception handler on the app: Starlette runs that one outside this middleware, so
+        # its answer has none of these headers, and then raises the error again, and the server writes the error's text
+        # and traceback to the container log. That text can quote an upload.
+        try:
+            await self.app(scope, receive, send_with_headers)
+        except Exception as exc:  # noqa: BLE001 - whatever it is, the visitor gets the plain 500
+            log_exception("unhandled_error", exc)
+            if not started:
+                body = ApiError(500, "internal_error", DEFAULT_MESSAGES[500]).body()
+                await JSONResponse(body, status_code=500)(scope, receive, send_with_headers)

@@ -1,0 +1,66 @@
+{
+  "about": "The rules every Hybrid Cloud Works add-on keeps, taken from the AddOn integration standard. This file is the same in all four add-on repositories. To change it, change it in all four; the note at the top of the test that reads it says how.",
+  "standard": "https://github.com/saulpatinojr/HCW-HybridCloudWorks/blob/main/docs/standards/addon-integration-standard.md",
+  "rules": {
+    "health-shape": { "section": 11, "text": "GET /api/health answers 200 with every field the website's status check reads, in the shape it accepts." },
+    "health-while-busy": { "section": 11, "text": "GET /api/health answers within one second, also while an upload waits for the human-verification service." },
+    "headers-everywhere": { "section": 11, "text": "Every response carries the standard headers, errors and refused preflights included." },
+    "content-security-policy": { "section": 11, "text": "The page carries the standard content security policy; a stricter value is allowed, a looser one is not." },
+    "framing": { "section": 11, "text": "Nobody may frame the page unless the setting names them, and X-Frame-Options: DENY goes out only when nobody may." },
+    "cache-control": { "section": 11, "text": "API answers are never stored, and the page itself is checked for a new version on every load." },
+    "cors-exact-origin": { "section": 11, "text": "Only an origin on the list may call the API from another site; a preflight answers 204 for it and 403 for any other." },
+    "error-shape": { "section": 11, "text": "Every failure answers {error: {code, message, details?}} with the shared code for its status." },
+    "upload-size-limit": { "section": 11, "text": "An upload over 5 MB is refused with 413 too_large, or its connection is closed." },
+    "upload-row-limit": { "section": 11, "text": "No more than 5,000 rows of an export are read: a longer one is refused with 422, or its answer says the rest was left out." },
+    "rate-limit": { "section": 11, "text": "Uploads are limited per client: past the limit the answer is 429 with Retry-After." },
+    "client-address": { "section": 11, "text": "X-Forwarded-For names the client only when the add-on is told to trust its proxy." },
+    "concurrency-limit": { "section": 11, "text": "The limit on uploads worked on at once is real: up to it they run side by side, and past it the answer is 503 overloaded with Retry-After." },
+    "human-verification": { "section": 9, "text": "No upload is accepted without a human-verification token the service has confirmed, and a service that fails or is not configured means no." },
+    "owner-token": { "section": 9, "text": "A result opens only with its own owner token. A missing or wrong token and an unknown id all answer the same 404, and the token is not kept in clear." },
+    "expiry": { "section": 11, "text": "A result is kept for two hours and is gone after that." },
+    "delete": { "section": 11, "text": "The owner can delete a result, and it is gone at once." },
+    "stored-limit": { "section": 11, "text": "At most 200 results are kept; when a new one does not fit, the oldest goes." },
+    "nothing-in-the-browser": { "section": 11, "text": "No cookie is set, and the pane does not use cookies or browser storage." },
+    "content-free-logs": { "section": 11, "text": "Nothing from an upload and no token reaches the log, also when something fails unexpectedly." },
+    "edition-boundary": { "section": 19, "text": "The lab edition says it has no cloud connection and refuses to start when it finds a cloud identity in its environment." },
+    "pane-protocol": { "section": 8, "text": "The pane says hcw-addon with its own id, never posts to every origin (*), and has the one sentence for when the tool is unavailable." }
+  },
+  "values": {
+    "headers": {
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "no-referrer",
+      "permissions-policy": "camera=(), microphone=(), geolocation=()",
+      "cross-origin-opener-policy": "same-origin"
+    },
+    "contentSecurityPolicy": {
+      "default-src": ["'self'"],
+      "script-src": ["'self'", "{verification}"],
+      "style-src": ["'self'", "'unsafe-inline'"],
+      "img-src": ["'self'", "data:"],
+      "connect-src": ["'self'"],
+      "base-uri": ["'none'"],
+      "form-action": ["'self'"]
+    },
+    "verificationOrigin": "https://challenges.cloudflare.com",
+    "errorStatus": {
+      "invalid_json": 400,
+      "turnstile_failed": 403,
+      "not_found": 404,
+      "method_not_allowed": 405,
+      "too_large": 413,
+      "unsupported_media_type": 415,
+      "too_many_rows": 422,
+      "ingestion_failed": 422,
+      "rate_limited": 429,
+      "internal_error": 500,
+      "overloaded": 503,
+      "turnstile_not_configured": 503
+    },
+    "maxUploadBytes": 5242880,
+    "maxRows": 5000,
+    "maxStored": 200,
+    "ttlMinutes": 120,
+    "identityVariables": ["IDENTITY_ENDPOINT", "AZURE_CLIENT_SECRET"],
+    "unavailableSentence": "This tool isn't available right now."
+  }
+}
