@@ -810,7 +810,7 @@ names CP1258 in both workflows. Toolchain: Linux cloud session, no Docker daemon
 
 Two follow-ups to the image scan register. The gate pass in `publish-images.yml` now sets `version: v0.76.1`, because
 the pinned `aquasecurity/trivy-action` (`ed142fd0`, v0.36.0) defaults to Trivy v0.70.0, older than 0.72.0 (the plugin
-path-traversal fix, GHSA-69fq-xp46-6x23); 0.76.1 is what the upstream App's `scripts/scan-image.sh` uses. New
+path-traversal fix, GHSA-8rc5-4fr6-64pw); 0.76.1 is what the upstream App's `scripts/scan-image.sh` uses. New
 `.github/workflows/register-expiry.yml` opens one `image-scan-register` issue when a register entry is due within 14
 days. Toolchain: Linux cloud session, no Docker daemon; uv 0.13.17 with uv-managed CPython 3.15.3.
 

@@ -17,6 +17,13 @@ once, merge one before rebasing the next.
   `.trivyignore.yaml`, like the two of 2026-12-27. SQLite comes with the base image, has no fixed Debian 13 package, and
   is not used by the lab: no installed file of the application names it, and importing every module does not load it.
 
+### Fixed
+
+- **A security advisory was named by the wrong number.** The image scan needs Trivy 0.72.0 or later because older
+  versions have a flaw in how they install plugins. The notes, a workflow comment and a test message called it
+  GHSA-69fq-xp46-6x23, which is another event: the malicious Trivy releases of March 2026. The right number is
+  GHSA-8rc5-4fr6-64pw. The version used, 0.76.1, was right and has not changed.
+
 ## [0.5.1] - 2026-12-31
 
 Fixes to how the lab handles its visitors' requests, and to how this repository builds and releases. The engine moves from
@@ -320,7 +327,7 @@ build of its base. Publishing the image is the tag `v0.4.0`, which is the owner'
 
 - **The image scanner is pinned to Trivy 0.76.1.** The scan in `publish-images.yml` used whatever Trivy version its
   action installs by default, which is 0.70.0. Trivy releases before 0.72.0 have a path-traversal flaw in plugin
-  installation (GHSA-69fq-xp46-6x23). The scan now asks for 0.76.1, the version the upstream App scans with; the action
+  installation (GHSA-8rc5-4fr6-64pw). The scan now asks for 0.76.1, the version the upstream App scans with; the action
   checks the download against the release's published checksums. The second scan pass reuses the same program.
   `tests/security/test_image_scan_register.py` fails if the version is removed, is not an exact release, or is older
   than 0.72.0.

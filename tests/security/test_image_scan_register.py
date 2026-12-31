@@ -307,7 +307,7 @@ def test_the_gate_keeps_its_teeth():
     assert "TRIVY_SKIP" not in gate and _setting(gate, "cache") is None, "the gate fetches a fresh database"
 
 
-# 0.72.0 is the first Trivy release with the plugin path-traversal fix (GHSA-69fq-xp46-6x23); the pinned trivy-action's
+# 0.72.0 is the first Trivy release with the plugin path-traversal fix (GHSA-8rc5-4fr6-64pw); the pinned trivy-action's
 # own default is older, so the gate names a version itself. The register pass installs nothing (skip-setup-trivy) and
 # runs the binary the gate put on PATH, so this one pin covers both passes.
 MIN_TRIVY = (0, 72, 0)
