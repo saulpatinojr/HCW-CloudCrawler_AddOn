@@ -73,7 +73,8 @@ The dashed Azure box has no arrow on purpose: nothing in this repository can rea
 - **The engine.** [`cloud-crawler-core`](https://github.com/saulpatinojr/HCW-CloudCrawler_App), written in the App
   repository and installed here unchanged as its release wheel, pinned by URL on the `# CORE_REF` line of
   `pyproject.toml` and by sha256 in `uv.lock`. `main` pins the App's `v0.4.1`; the published `v0.4.0` image carries
-  engine 0.4.0. `.github/workflows/core-update.yml` opens the pull request when the App releases a newer engine, and
+  engine 0.4.0. `.github/workflows/core-update.yml` opens the pull request when the App releases a newer engine, after
+  checking GitHub's signed record that the App's own release workflow built the wheel, and
   [`UPSTREAM.md`](UPSTREAM.md) records what each adoption brought.
 - **Outputs.** Drift findings per claim, review notes, a draft decision record and four report files:
   `report.md`, `report.json`, `findings.csv` (opens in a spreadsheet) and `NOT-AN-AUDIT.md`. Delete them yourself at any time, or let them expire.

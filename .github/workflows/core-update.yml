@@ -15,6 +15,12 @@
 # Both lines are moved by scripts/bump_core_pin.py, an exact string replacement built from the two tags (no sed), and
 # both tags are refused unless they are v<major>.<minor>.<patch> before anything else uses them.
 #
+# Who built the release is checked too, not only that the file has not changed: scripts/verify-engine-provenance.sh
+# downloads the release's wheel and the signed provenance file beside it, and stops the run unless the signature says the
+# App's own publish-core.yml made it for this tag. Both jobs run it: `bump` before any of the new engine's code runs, and
+# `pull-request` again before it mints the App token. It needs no token and no extra permission, because the release is
+# public.
+#
 # Two jobs, so the upstream engine's code never shares a runner with the App's key. Code that runs in a step can reach
 # the later steps of the same job (it can append to $GITHUB_ENV, rewrite the checkout, or rewrite a downloaded action),
 # so the key must never be in a job that ran upstream code:
@@ -145,6 +151,10 @@ jobs:
           uv lock --no-build --upgrade-package cloud-crawler-core
           git --no-pager diff --stat
       - if: steps.refs.outputs.changed == 'true' && !inputs.probe
+        name: Verify who built the release, before any of its code runs
+        env: { LATEST: "${{ steps.refs.outputs.latest }}" }
+        run: bash scripts/verify-engine-provenance.sh "$LATEST"
+      - if: steps.refs.outputs.changed == 'true' && !inputs.probe
         id: compat
         name: Compatibility check (lint, tests)
         continue-on-error: true
@@ -178,7 +188,8 @@ jobs:
           retention-days: 1
 
   # Job 2 of 2. A fresh runner with a clean checkout of the same commit. It runs none of the new engine's code and none
-  # of this repository's code except scripts/bump_core_pin.py (from this checkout) and `uv lock --no-build`.
+  # of this repository's code except scripts/bump_core_pin.py and scripts/verify-engine-provenance.sh (from this
+  # checkout) and `uv lock --no-build`.
   pull-request:
     needs: bump
     if: github.ref == 'refs/heads/main' && (needs.bump.outputs.changed == 'true' || inputs.probe)
@@ -266,6 +277,10 @@ jobs:
           # Untrusted (the bump job ran upstream code): used for the label, the title, the body text and the
           # not-compatible warning only.
           echo "outcome=${outcome}" >> "$GITHUB_OUTPUT"
+      - if: ${{ !inputs.probe }}
+        name: Verify who built the release, before the pull request is opened
+        env: { LATEST: "${{ steps.expect.outputs.latest }}" }
+        run: bash scripts/verify-engine-provenance.sh "$LATEST"
       - if: inputs.probe || steps.apply.outcome == 'success'
         id: app-token
         name: GitHub App token (this repository only; Contents and Pull requests write)
