@@ -90,11 +90,6 @@ def create_app(settings: Settings | None = None, *, verifier=None, sweep: bool =
             headers=exc.headers,
         )
 
-    @app.exception_handler(Exception)
-    async def _unhandled(request: Request, exc: Exception):
-        logs.log_exception("unhandled_error", exc)
-        return _envelope(500, "internal_error", DEFAULT_MESSAGES[500])
-
     app.include_router(health.router)
     app.include_router(uploads.router)
     app.include_router(samples.router)

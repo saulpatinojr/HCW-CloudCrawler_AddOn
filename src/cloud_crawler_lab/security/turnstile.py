@@ -33,7 +33,7 @@ def verify(secret: str, token: str | None, remote_ip: str | None, *, opener: Ope
     if not token or len(token) > MAX_TOKEN_LENGTH:
         return Verdict(False, ["missing-input-response"])
     form = {"secret": secret, "response": token}
-    if remote_ip:
+    if remote_ip and "/" not in remote_ip:  # an IPv6 client is known here by its /64 network, which is not an address
         form["remoteip"] = remote_ip
     request = urllib.request.Request(
         SITEVERIFY_URL,

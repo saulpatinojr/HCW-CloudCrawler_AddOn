@@ -23,8 +23,24 @@ once, merge one before rebasing the next.
   uses no token and needs no new permission. A release older than `v0.2.0` has no such record, so `core-update.yml`
   can no longer be told to go back to one. Ordinary CI runs and image builds are unchanged and make no extra download.
 
+### Added
+
+- **One contract test, the same in every add-on.** The four add-ons follow one integration standard, and nothing checked
+  that they still do. `tests/contract/addon-contract.json` now lists 22 of its rules (the health answer, the headers,
+  the error shape, the limits, human verification, owner tokens, expiry, the log), and `tests/contract/test_addon_contract.py`
+  tests each one against the running app, offline, in the `test` job. A failure starts with the rule that is broken.
+  Both files are shared with the other add-ons: `tests/contract/addon-contract.sha256` holds their fingerprints, and a
+  change made here alone fails with the steps to follow.
+
 ### Fixed
 
+- **An unexpected error no longer writes its text to the log, and its answer has the standard headers.** The handler for
+  errors nobody planned for ran outside the part that adds the headers. Its 500 answer had none of them, and the server
+  then wrote the error's full text and traceback to the container log, where it could quote an upload. The error is now
+  caught inside that part. The answer is the same `internal_error`, and the log gets the error's class name only.
+- **An IPv6 visitor's network is no longer sent as an address.** For an IPv6 client the lab counts requests by its /64
+  network, and that text was also sent to the human-verification service as the visitor's address, which it is not. The
+  field is optional, so it is now left out for those visitors.
 - **A release that is already published is not published again.** `publish-images.yml` builds the lab image on a
   version tag and pushes it to Docker Hub. Two things could have published a version a second time. Pressing
   **Re-run jobs** on an old release run keeps the tag, so the run would have built a new image (every build applies

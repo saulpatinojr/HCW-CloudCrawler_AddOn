@@ -176,7 +176,7 @@ def test_logging_writer_is_guarded(monkeypatch):
         logs.log_event("startup", name="hcw-sample-aks")
     logs.log_exception("unhandled_error", RuntimeError("sub /subscriptions/00000000-0000-0000-0000-000000000001/x"))
     out = buf.getvalue()
-    assert '"event":"startup"' in out and "00000000-0000" not in out and "<redacted>" in out
+    assert '"event":"startup"' in out and "00000000-0000" not in out and '"scrubbed":"RuntimeError"' in out
     logs.configure(silent=True)
     logs.log_event("startup")
     assert out == buf.getvalue()
