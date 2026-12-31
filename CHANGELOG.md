@@ -11,6 +11,11 @@ once, merge one before rebasing the next.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-31
+
+Fixes to how the lab handles its visitors' requests, and to how this repository builds and releases. The engine moves from
+`cloud-crawler-core` 0.4.1 to 0.5.0, which changes only its version number, so no verdict changes. Publishing the image is the tag `v0.5.1`, which is not part of the pull request that prepares this version.
+
 ### Security
 
 - **A new engine release is taken only when GitHub's signed record says the App built it.** `core-update.yml` pins
