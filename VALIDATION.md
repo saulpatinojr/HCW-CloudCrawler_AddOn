@@ -997,3 +997,18 @@ started.
 | `uv run ruff check .`, `uv run ruff format --check .`, `scripts/check-docs-governance.py` | yes | all pass |
 | actionlint and zizmor on the changed workflow | **no**, not installed here | CI's lint steps run both; this repository has no `.github/zizmor.yml`, so no ignore entry had to move |
 | `core-update.yml` on GitHub with the new step | **no** | it only does this work when the App publishes a newer release; that run is the first real one |
+
+## Run 2026-12-31 (the scan register accepts the newest SQLite finding)
+
+No application code, pane, image, pin or version changed: `.trivyignore.yaml`, the test that counts its entries and the notes. "Here" is the owner's
+Windows computer, with no Docker running and no Trivy installed. Nothing was logged in to, pushed, tagged or started.
+
+| Check | Executed here | Result |
+| --- | --- | --- |
+| The scan of the `v0.5.1` release ([run 52893513572](https://github.com/saulpatinojr/HCW-CloudCrawler_AddOn/actions/runs/52893513572)), read from its log | yes | the findings with no fix that the register did not accept are exactly CVE-2026-159452 |
+| Debian's security tracker for it | yes | Debian 13's SQLite is vulnerable, marked no-dsa (minor issue), with no fixed version |
+| The published image `v0.5.1` (`sha256:bcc8beb7cf1c...`), its layers downloaded and read, not run | yes | no file of the application or its Python packages names `sqlite`, `dbm` or `shelve`; no `sqlite3` program |
+| Every application and engine module but the start file, imported from the image's own files (Windows Python 3.15.2, with the Windows build of pydantic-core) | yes | 45 modules, none fails, none loads SQLite |
+| `uv run pytest -q` | yes | 1973 passed, 1 skipped, 97 failed; the same tests fail on an unchanged `main` on this computer |
+| `uv run ruff check .`, `uv run ruff format --check .`, `scripts/check-docs-governance.py` | yes | all pass |
+| Trivy itself with the new register | **no**, not installed here | the next dry run of `publish-images.yml` on `main` is the first; its summary should say that every finding is accepted |
