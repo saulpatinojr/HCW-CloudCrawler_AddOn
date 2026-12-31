@@ -23,6 +23,9 @@
 # Python checks were run in this repository's environment with the engine on main (cloud-crawler-core 0.2.0).
 # Two more SQLite ids were added on 2026-12-27, checked by running hybridcloudworks/img-cc-lab-addon:v0.4.0 (digest
 # sha256:661fd29491a2...).
+# One more, CVE-2026-159452, was added on 2026-12-31, after the register pass of the v0.5.1 release listed it. It was
+# checked on hybridcloudworks/img-cc-lab-addon:v0.5.1 (digest sha256:bcc8beb7cf1c...): its layers were read, not run,
+# and its Python files were imported on Windows (Python 3.15.2).
 # What this image is: infrastructure/docker/Dockerfile installs no Debian package of its own (it only runs apt-get
 # upgrade on the python base), and the container runs one Python process, python -m cloud_crawler_lab, as uid 10001
 # (the Dockerfile's USER line). LANG=C.UTF-8 comes from the python base image's environment (its config's Env, read
@@ -183,6 +186,22 @@ vulnerabilities:
       process as uid 10001. Debian marks it no-dsa (minor issue) for trixie and lists no fixed version for any of its
       releases, sid included; SQLite fixed it in its source on 2026-12-16 (commit 2e21a28e8d6f), after 3.55.0. Checked
       2026-12-27; the date is the one of the other SQLite entries, so that they are read again together.
+    owner: saulpatinojr
+    expired_at: 2027-01-15
+  - id: CVE-2026-159452
+    statement: >-
+      sqlite3 (libsqlite3-0 3.46.1-7+deb13u2). Exploiting it needs a program that opens an attacker's database file, or
+      runs an attacker's SQL, with a malformed FTS5 (full-text search) index, and then makes a MATCH query limited to
+      one column, which overflows a heap buffer. Nothing in the lab edition uses SQLite: importing every application and
+      engine module (45, engine cloud-crawler-core 0.5.0) from the published v0.5.1 image loaded no sqlite3, dbm or
+      shelve module, and no file of its site-packages or /app, compiled ones included, names SQLite, dbm or shelve. An
+      upload is read as JSON and never as a database file, and tests/security/test_upload_hardening.py fails if the
+      lab's own source imports sqlite3, dbm or shelve. Only Python's own _sqlite3 module and liblastlog2 link the
+      library, and nothing imports or runs either. The library cannot be removed, because the essential util-linux
+      package needs it through liblastlog2-2. The container runs one Python process as uid 10001. Debian marks it no-dsa
+      (minor issue) for trixie, so no update is coming; SQLite 3.55.0 fixes it, and only forky and sid have that
+      version. Checked 2026-12-31; the date is the one of the other SQLite entries, so that they are read again
+      together.
     owner: saulpatinojr
     expired_at: 2027-01-15
   - id: CVE-2026-91094
